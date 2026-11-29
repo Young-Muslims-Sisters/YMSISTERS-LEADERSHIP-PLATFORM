@@ -1,7 +1,7 @@
 import type { ReferenceData } from "@/lib/form/reference-types";
 import { EMPTY_POSITION } from "@/lib/form/schema";
 import { AddButton, Card, CardTitle, FieldError, TextButton } from "../fields";
-import { PositionFields, type PositionValue } from "../PositionFields";
+import { DescriptionField, PositionFields, type PositionValue } from "../PositionFields";
 import { fieldId, type ScreenProps } from "./shared";
 
 export function CurrentScreen({ values, set, err, reference }: ScreenProps & { reference: ReferenceData }) {
@@ -24,6 +24,12 @@ export function CurrentScreen({ values, set, err, reference }: ScreenProps & { r
             <PositionFields id={fieldId(`currentPositions.${i}`)} label="Position / Team" required value={p}
               onChange={(patch) => update(i, patch)} reference={reference}
               err={(field) => err(`currentPositions.${i}.${field}`)} />
+            {p.position && (
+              <div className="mt-4">
+                <DescriptionField id={fieldId(`currentPositions.${i}.description`)} value={p.description}
+                  onChange={(description) => update(i, { description })} />
+              </div>
+            )}
           </div>
         ))}
       </div>

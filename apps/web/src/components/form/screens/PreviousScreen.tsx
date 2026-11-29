@@ -1,11 +1,11 @@
 import type { ReferenceData } from "@/lib/form/reference-types";
 import { EMPTY_POSITION } from "@/lib/form/schema";
-import { AddButton, Card, CardTitle, Label, TextButton, inputClass } from "../fields";
-import { PositionFields } from "../PositionFields";
+import { AddButton, Card, CardTitle, TextButton } from "../fields";
+import { DescriptionField, PositionFields } from "../PositionFields";
 import { YearPicker } from "../YearPicker";
 import { fieldId, type ScreenProps } from "./shared";
 
-const EMPTY = { ...EMPTY_POSITION, description: "", fromYear: "", toYear: "" };
+const EMPTY = { ...EMPTY_POSITION, fromYear: "", toYear: "" };
 
 export function PreviousScreen({ values, set, err, reference, cycleYear }: ScreenProps & { reference: ReferenceData; cycleYear: number }) {
   const list = values.previousPositions;
@@ -43,11 +43,8 @@ export function PreviousScreen({ values, set, err, reference, cycleYear }: Scree
                   error={err(`previousPositions.${i}.toYear`)} />
               </div>
               <div className="mt-4">
-                <Label htmlFor={fieldId(`previousPositions.${i}.description`)}>What did you do in this role?</Label>
-                <textarea id={fieldId(`previousPositions.${i}.description`)} rows={3} maxLength={1000} value={p.description}
-                  onChange={(e) => update(i, { description: e.target.value })}
-                  placeholder="Projects, events or anything you’re proud of"
-                  className={`${inputClass} h-auto min-h-[90px] resize-y py-3`} />
+                <DescriptionField id={fieldId(`previousPositions.${i}.description`)} past value={p.description}
+                  onChange={(description) => update(i, { description })} />
               </div>
             </div>
           ))}

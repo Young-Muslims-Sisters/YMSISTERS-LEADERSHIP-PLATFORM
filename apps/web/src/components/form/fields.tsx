@@ -18,7 +18,8 @@ export function Label({ htmlFor, required, children, id }: { htmlFor?: string; r
       {children}
       {required && (
         <>
-          {" "}
+          {/* Non-breaking space keeps the star on the same line as the last word. */}
+          {" "}
           <span aria-hidden className="text-danger">*</span>
           <span className="sr-only">(required)</span>
         </>

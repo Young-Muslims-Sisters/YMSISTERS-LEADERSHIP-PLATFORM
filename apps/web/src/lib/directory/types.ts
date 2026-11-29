@@ -5,7 +5,7 @@ export type Position = {
   short: string;
   name: string;
   kind: "role" | "team";
-  // Shura portfolio or position on a team, e.g. "Tarbiyyah" or "Logistics Lead".
+  // Position on a team (e.g. "Logistics Lead"), or a shura portfolio from earlier submissions.
   detail: string | null;
   // What they did, for previous positions.
   description: string | null;

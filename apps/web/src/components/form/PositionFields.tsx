@@ -1,20 +1,15 @@
-import { useMemo } from "react";
 import type { ReferenceData } from "@/lib/form/reference-types";
-import { TEAM_TITLES, type TagValue, type TeamTitle } from "@/lib/form/schema";
+import { TEAM_TITLES, type TeamTitle } from "@/lib/form/schema";
 import { Combobox } from "./Combobox";
-import { FieldError, Label, TextField } from "./fields";
+import { FieldError, Label, TextField, inputClass } from "./fields";
 import { PositionSelect } from "./PositionSelect";
 import { describe } from "./screens/shared";
-import { toTag } from "./TagPicker";
 
-export type PositionValue = { position: string | null; portfolio: TagValue | null; teamTitle: TeamTitle | null; titleDetail: string };
+export type PositionValue = {
+  position: string | null; teamTitle: TeamTitle | null; titleDetail: string; description: string;
+};
 
 const TITLE_OPTIONS = Object.entries(TEAM_TITLES).map(([value, label]) => ({ value, label }));
-
-// Roles whose holders pick a portfolio (shura roles).
-export function portfolioRoles(reference: ReferenceData): Set<string> {
-  return new Set(reference.roleTypes.filter((r) => r.hasPortfolio).map((r) => `role:${r.id}`));
-}
 
 type Props = {
   id: string;
@@ -26,30 +21,16 @@ type Props = {
   err: (field: keyof PositionValue) => string | undefined;
 };
 
-// A position, then what the person does in it: a shura portfolio, or their position on a team.
+// A position, then for a team, the person's position on it.
 export function PositionFields({ id, label, value, onChange, reference, required, err }: Props) {
-  const needsPortfolio = useMemo(() => portfolioRoles(reference), [reference]).has(value.position ?? "");
   const isTeam = value.position?.startsWith("team:") ?? false;
-  const departments = useMemo(() => reference.teams.map((t) => ({ value: t.id, label: t.label })), [reference]);
   const detailLabel = value.teamTitle === "lead" ? "What do you lead?" : "Your title";
 
   return (
     <div className="grid gap-4">
       <PositionSelect id={`${id}-position`} label={label} required={required} value={value.position} reference={reference}
         error={err("position")}
-        onChange={(position) => onChange({ position, portfolio: null, teamTitle: null, titleDetail: "" })} />
-
-      {needsPortfolio && (
-        <div>
-          <Label id={`${id}-portfolio-label`} htmlFor={`${id}-portfolio`} required={required}>Portfolio</Label>
-          <Combobox id={`${id}-portfolio`} labelledBy={`${id}-portfolio-label`} options={departments} allowCustom
-            selected={value.portfolio ? { value: value.portfolio.id ?? `custom:${value.portfolio.label}`, label: value.portfolio.label } : null}
-            onSelect={(o) => onChange({ portfolio: o ? toTag(o, reference.teams) : null })}
-            placeholder="e.g. Tarbiyyah, Expansion, Finance" invalid={!!err("portfolio")}
-            describedBy={describe(`${id}-portfolio`, err("portfolio"))} />
-          <FieldError id={`${id}-portfolio-error`} message={err("portfolio")} />
-        </div>
-      )}
+        onChange={(position) => onChange({ position, teamTitle: null, titleDetail: "" })} />
 
       {isTeam && (
         <div>
@@ -72,9 +53,20 @@ export function PositionFields({ id, label, value, onChange, reference, required
   );
 }
 
-// "SubRegional Shura · Tarbiyyah", "Conferences (YMC) · Logistics Lead". Used on the review screen.
+// Optional: what the person does (or did) in a position.
+export function DescriptionField({ id, value, onChange, past }: { id: string; value: string; onChange: (v: string) => void; past?: boolean }) {
+  return (
+    <div>
+      <Label htmlFor={id}>{past ? "What did you do in this role?" : "What do you do in this role?"}</Label>
+      <textarea id={id} rows={3} maxLength={1000} value={value} onChange={(e) => onChange(e.target.value)}
+        placeholder={past ? "Projects, events or anything you’re proud of" : "Your responsibilities, projects or events"}
+        className={`${inputClass} h-auto min-h-[90px] resize-y py-3`} />
+    </div>
+  );
+}
+
+// "Conferences (YMC) · Logistics Lead". Used on the review screen.
 export function positionDetail(p: PositionValue): string | null {
-  if (p.portfolio) return p.portfolio.label;
   if (!p.teamTitle) return null;
   if (p.teamTitle === "lead") return p.titleDetail ? `${p.titleDetail} Lead` : "Lead";
   if (p.teamTitle === "other") return p.titleDetail || null;

@@ -23,7 +23,7 @@ export function ContactScreen({ values, set, err }: ScreenProps) {
       <Card>
         <fieldset aria-describedby={describe("ymEmailStatus", err("ymEmailStatus"))}>
           <legend className="text-[16px] font-bold text-forest-950">
-            Do you have a YM email (@{YM_EMAIL_DOMAIN})? <span aria-hidden className="text-danger">*</span>
+            Do you have a YM email (@{YM_EMAIL_DOMAIN})?{" "}<span aria-hidden className="text-danger">*</span>
           </legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {YM_CHOICES.map((c, i) => (

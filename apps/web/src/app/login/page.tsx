@@ -25,7 +25,6 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           <p className="mt-4 text-[15px] text-ink">
             Sign in with your YM email, ending in <strong className="font-semibold text-forest-950">@{YM_DOMAIN}</strong>.
           </p>
-          <p className="mt-1 text-[13px] text-muted">Personal email accounts won’t work.</p>
           <Suspense>
             <SignIn searchParams={searchParams} />
           </Suspense>

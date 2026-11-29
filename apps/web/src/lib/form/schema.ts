@@ -22,12 +22,13 @@ export const TEAM_TITLES = { chair: "Chair", co_chair: "Co-Chair", lead: "Lead",
 export type TeamTitle = keyof typeof TEAM_TITLES;
 const teamTitleSchema = z.enum(Object.keys(TEAM_TITLES) as [TeamTitle, ...TeamTitle[]]);
 
-// A position plus its details: a shura portfolio, or a position on a team.
+// A position plus its details: a position on a team, and what the person does in it.
 const positionFields = {
   position: positionRefSchema.nullable(),
-  portfolio: tagValueSchema.nullable(),
   teamTitle: teamTitleSchema.nullable(),
   titleDetail: z.string().trim().max(100),
+  // What the person does or did in the role. Optional.
+  description: z.string().trim().max(1000),
 };
 type PositionDetails = { position: string | null; teamTitle: TeamTitle | null; titleDetail: string };
 
@@ -107,7 +108,6 @@ export const previousPositionsSchema = z.object({
       z
         .object({
           ...positionFields,
-          description: z.string().trim().max(1000),
           fromYear: year.or(z.literal("")),
           toYear: year.or(z.literal("")),
         })
@@ -161,7 +161,7 @@ export const annualFormSchema = personalSchema
 export type AnnualFormValues = z.input<typeof annualFormSchema>;
 export type ParsedAnnualForm = z.output<typeof annualFormSchema>;
 
-export const EMPTY_POSITION = { position: null, portfolio: null, teamTitle: null, titleDetail: "" };
+export const EMPTY_POSITION = { position: null, teamTitle: null, titleDetail: "", description: "" };
 
 export const emptyForm: AnnualFormValues = {
   firstName: "",
@@ -183,7 +183,7 @@ export const emptyForm: AnnualFormValues = {
   involvement: null,
   currentPositions: [EMPTY_POSITION],
   noPreviousPositions: false,
-  previousPositions: [{ ...EMPTY_POSITION, description: "", fromYear: "", toYear: "" }],
+  previousPositions: [{ ...EMPTY_POSITION, fromYear: "", toYear: "" }],
   skills: [],
   interests: [],
   educationStatus: [],

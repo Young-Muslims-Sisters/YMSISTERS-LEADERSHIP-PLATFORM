@@ -18,18 +18,16 @@ export async function buildSubmissionPayload(form: ParsedAnnualForm, cycleYear: 
   if (error) throw error;
   const scopeOf = new Map(roles.map((r) => [r.id as string, r.scope_level as ScopeLevel]));
 
-  type Details = { portfolio: { id?: string; label: string } | null; teamTitle: string | null; titleDetail: string };
+  type Details = { teamTitle: string | null; titleDetail: string; description: string };
   const toPosition = (ref: string, d: Details) => {
     const [kind, id] = ref.split(":");
     if (kind === "team") {
       const detail = d.teamTitle === "lead" || d.teamTitle === "other" ? d.titleDetail : "";
-      return { team_id: id, team_title: d.teamTitle, title_detail: detail || null };
+      return { team_id: id, team_title: d.teamTitle, title_detail: detail || null, description: d.description || null };
     }
     const scope = scopeOf.get(id);
     return {
-      // A portfolio from the department list, or typed in.
-      portfolio_team_id: d.portfolio?.id ?? null,
-      title_detail: d.portfolio && !d.portfolio.id ? d.portfolio.label : null,
+      description: d.description || null,
       role_type_id: id,
       region_id: scope === "region" ? regionId : null,
       subregion_id: scope === "subregion" ? subregionId : null,
@@ -45,7 +43,7 @@ export async function buildSubmissionPayload(form: ParsedAnnualForm, cycleYear: 
     ? []
     : form.previousPositions.flatMap((p) =>
         p.position
-          ? [{ ...toPosition(p.position, p), description: p.description || null, from_year: p.fromYear || null, to_year: p.toYear || null }]
+          ? [{ ...toPosition(p.position, p), from_year: p.fromYear || null, to_year: p.toYear || null }]
           : [],
       );
 

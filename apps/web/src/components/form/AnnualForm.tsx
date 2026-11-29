@@ -11,7 +11,6 @@ import { Completion } from "./Completion";
 import { FormFooter, PrimaryButton } from "./FormFooter";
 import { FormHeader } from "./FormHeader";
 import { FormProgress } from "./FormProgress";
-import { portfolioRoles } from "./PositionFields";
 import { ConnectionsScreen } from "./screens/ConnectionsScreen";
 import { ContactScreen } from "./screens/ContactScreen";
 import { CurrentScreen } from "./screens/CurrentScreen";
@@ -166,15 +165,7 @@ export function AnnualForm({ reference, cycleYear }: Props) {
     const schema = schemas[s];
     if (!schema) return {};
     const result = schema.safeParse(values);
-    const errs = result.success ? {} : fieldErrors(result.error);
-    // Shura roles need a portfolio; which roles those are comes from the database.
-    if (s === "current") {
-      const shura = portfolioRoles(reference);
-      values.currentPositions.forEach((p, i) => {
-        if (p.position && shura.has(p.position) && !p.portfolio) errs[`currentPositions.${i}.portfolio`] ??= "Choose your portfolio";
-      });
-    }
-    return errs;
+    return result.success ? {} : fieldErrors(result.error);
   };
 
   const showErrors = (errs: Record<string, string>) => {

@@ -118,17 +118,19 @@ test("active leader completes the form and lands in the directory", async ({ pag
   // 3a. Current positions
   await expect(page.getByRole("heading", { name: "Current Leadership" })).toBeVisible();
   await pick(page, /Position \/ Team/, "Subregional", /Subregional Coordinator/);
-  // A shura role needs a portfolio; a team needs the position on it.
+  // A team needs the position on it.
   await page.getByRole("button", { name: "+ Add Another Position" }).click();
   await pick(page, /Position \/ Team/, "SubRegional Shura", /SubRegional Shura/);
   await page.getByRole("button", { name: "+ Add Another Position" }).click();
   await pick(page, /Position \/ Team/, "Conferences", /Conferences \(YMC\)/);
   await cont(page);
-  await expect(page.getByText("Choose your portfolio")).toBeVisible();
   await expect(page.getByText("Choose your position on the team")).toBeVisible();
-  await pick(page, /^Portfolio/, "Tarbiyyah", "Tarbiyyah");
   await pick(page, /Your position on the team/, "Lead", "Lead");
   await page.getByLabel(/What do you lead/).fill("Logistics");
+  // Every position can say what the person does in it.
+  await expect(page.getByLabel(/What do you do in this role/)).toHaveCount(3);
+  await page.getByLabel(/What do you do in this role/).first().fill("Support NeighborNet coordinators.");
+  await page.getByLabel(/What do you do in this role/).nth(1).fill("Run Tarbiyyah programs for the subregion.");
   await shot(page, "04-current");
   await cont(page);
 
@@ -168,7 +170,7 @@ test("active leader completes the form and lands in the directory", async ({ pag
 
   // Review
   await expect(page.getByRole("heading", { name: "Review Your Information", exact: true })).toBeVisible();
-  await expect(page.getByText(/SubRegional Shura · Tarbiyyah/)).toBeVisible();
+  await expect(page.getByText(/SubRegional Shura/)).toBeVisible();
   await expect(page.getByText(/Conferences \(YMC\) · Logistics Lead/)).toBeVisible();
   await expect(page.getByText(/MSA \(President\)/)).toBeVisible();
   await shot(page, "09-review");

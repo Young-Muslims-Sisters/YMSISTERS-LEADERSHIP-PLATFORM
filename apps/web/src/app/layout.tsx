@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title,
   description,
   applicationName: "YM Sisters Leadership",
-  openGraph: { title, description, siteName: "YM Sisters Leadership", type: "website" },
+  openGraph: { title, description, url: "/", siteName: "YM Sisters Leadership", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image", title, description },
   robots: { index: false, follow: false },
 };
