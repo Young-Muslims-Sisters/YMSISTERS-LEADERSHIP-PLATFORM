@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Boldonse, Cairo, Figtree } from "next/font/google";
 import "./globals.css";
 
@@ -7,11 +7,21 @@ const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 const boldonse = Boldonse({ variable: "--font-boldonse", weight: "400", subsets: ["latin"], adjustFontFallback: false });
 const cairo = Cairo({ variable: "--font-cairo", weight: "600", subsets: ["arabic"] });
 
+const title = "YM Sisters Annual Leadership Form";
+const description = "Share your role, skills and involvement with YM Sisters.";
+
 export const metadata: Metadata = {
-  title: "YM Sisters Annual Leadership Form",
-  description: "Share your YM Sisters leadership information for the year.",
+  // Makes the link preview image an absolute URL. Locally and on preview deployments Next uses the current host.
+  metadataBase: new URL(process.env.VERCEL_ENV === "production" ? "https://ymleadership.app" : "http://localhost:3000"),
+  title,
+  description,
+  applicationName: "YM Sisters Leadership",
+  openGraph: { title, description, siteName: "YM Sisters Leadership", type: "website" },
+  twitter: { card: "summary_large_image", title, description },
   robots: { index: false, follow: false },
 };
+
+export const viewport: Viewport = { themeColor: "#f8f5e8" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

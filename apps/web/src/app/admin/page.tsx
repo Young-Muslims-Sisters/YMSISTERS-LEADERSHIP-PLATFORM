@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "YM Sisters IT Dashboard" };
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<PageLoading stats />}>
       <AdminLoader />
     </Suspense>
   );
