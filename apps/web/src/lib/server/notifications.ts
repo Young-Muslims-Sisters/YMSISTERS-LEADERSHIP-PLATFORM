@@ -1,0 +1,112 @@
+import "server-only";
+import { ROLE_COLUMNS, toPosition, type RoleRow } from "./directory";
+import { sendEmail, type Email } from "./email";
+import { env } from "./env";
+import { supabaseAdmin } from "./supabase-admin";
+
+type Named = { name: string } | null;
+type Delivery = { id: string; submission_id: string; kind: "src_group" | "ym_email_request"; recipient_email: string };
+type Submission = {
+  cycle_year: number;
+  involvement: string;
+  person: { first_name: string; last_name: string; email: string; phone: string | null; region: Named; subregion: Named; neighbor_net: Named };
+  roles: RoleRow[];
+};
+
+const COLUMNS =
+  "cycle_year, involvement, " +
+  "person:users!annual_submissions_user_id_fkey(first_name, last_name, email, phone, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name)), " +
+  `roles:role_assignments(${ROLE_COLUMNS})`;
+
+// Sends queued emails: one submission's (right after it is saved), or every
+// due one (retries). Each email is claimed first, so it goes out once.
+// With EMAIL_TRANSPORT unset, emails stay queued until sending is set up.
+export async function sendQueuedNotifications(submissionId?: string): Promise<{ sent: number; failed: number }> {
+  if (env.emailTransport === "off") return { sent: 0, failed: 0 };
+  const db = supabaseAdmin();
+  const { data, error } = await db.rpc("claim_notification_deliveries", { p_limit: 20, p_submission_id: submissionId ?? null });
+  if (error) throw error;
+
+  let sent = 0;
+  let failed = 0;
+  for (const delivery of data as Delivery[]) {
+    let messageId: string | null = null;
+    let failure: string | null = null;
+    try {
+      messageId = await sendEmail(await buildEmail(delivery));
+      sent++;
+    } catch (err) {
+      failure = err instanceof Error ? err.message : String(err);
+      failed++;
+      console.error(`[notifications] delivery ${delivery.id} failed`, err);
+    }
+    const { error: finishError } = await db.rpc("finish_notification_delivery", {
+      p_id: delivery.id, p_error: failure, p_message_id: messageId,
+    });
+    if (finishError) console.error(`[notifications] could not record delivery ${delivery.id}`, finishError);
+  }
+  return { sent, failed };
+}
+
+async function buildEmail(delivery: Delivery): Promise<Email> {
+  const { data, error } = await supabaseAdmin()
+    .from("annual_submissions").select(COLUMNS).eq("id", delivery.submission_id)
+    .single().overrideTypes<Submission, { merge: false }>();
+  if (error) throw error;
+  return delivery.kind === "ym_email_request"
+    ? ymEmailRequest(data, delivery.recipient_email)
+    : notificationEmail(data, delivery.recipient_email);
+}
+
+// Informational only: SRCs never approve anything. No private answers.
+function notificationEmail(s: Submission, to: string): Email {
+  const p = s.person;
+  const name = `${p.first_name} ${p.last_name}`;
+  const location = locationOf(p);
+  const current = s.roles.filter((r) => r.is_current).map(toPosition)
+    .map((pos) => `- ${[pos.name, pos.detail].filter(Boolean).join(", ")}${pos.place ? ` (${pos.place})` : ""}`);
+  const it = env.itContactEmail;
+
+  const text = [
+    "Assalamu alaikum!",
+    "",
+    `${name} just filled out the ${s.cycle_year} YM Sisters leadership form, and the leadership directory has been updated!`,
+    "",
+    `Name: ${name}`,
+    `Email: ${p.email}`,
+    `Location: ${location}`,
+    `Involvement: ${s.involvement === "cloud" ? "Cloud" : "Active leadership"}`,
+    ...(current.length ? ["Current positions:", ...current] : []),
+    "",
+    it
+      ? `This email is just to update you. If something here looks wrong, email YM Sisters IT at ${it} so we can get it fixed!`
+      : "This email is just to update you. If something here looks wrong, let YM Sisters IT know so we can get it fixed!",
+    "",
+    "JazakAllahu khairan,",
+    "YM Sisters IT",
+    "",
+    "--",
+    "Sent automatically by the YM Sisters Leadership Platform when someone in your area fills out the leadership form.",
+  ].join("\n");
+
+  return { to, subject: `Leadership form: ${name} (${p.subregion?.name ?? p.region?.name ?? "no location"})`, text, replyTo: it ?? undefined };
+}
+
+// For IT: someone answered that they need a YM email created.
+function ymEmailRequest(s: Submission, to: string): Email {
+  const p = s.person;
+  const name = `${p.first_name} ${p.last_name}`;
+  const text = [
+    `${name} said on the ${s.cycle_year} leadership form that they need a YM email.`,
+    "",
+    `Name: ${name}`,
+    `Personal email: ${p.email}`,
+    ...(p.phone ? [`Phone: ${p.phone}`] : []),
+    `Location: ${locationOf(p)}`,
+  ].join("\n");
+  return { to, subject: `YM email needed: ${name}`, text };
+}
+
+function locationOf(p: Submission["person"]) {
+  return [p.neighbor_net?.name, p.subregion?.name ?? p.region?.name].filter(Boolean).join(", ") || "No location given";
+}

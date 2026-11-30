@@ -209,10 +209,10 @@ test("active leader completes the form and lands in the directory", async ({ pag
   );
   expect(details).toEqual([{ ym_email: "walkthrough@ymsisters.com", postal_code: "08817" }]);
   expect(roles.find((r) => !r.is_current)?.from_year).toBe(2023);
-  const deliveries = await db<{ status: string; recipient_email: string }[]>(
+  // The SRC email is sent right after the response (local transport: console or Mailpit).
+  await expect.poll(async () => db<{ status: string; recipient_email: string }[]>(
     `notification_deliveries?submission_id=eq.${subs[0].id}&select=status,recipient_email`,
-  );
-  expect(deliveries).toEqual([{ status: "queued", recipient_email: "src-njc@example.test" }]);
+  ), { timeout: 15_000 }).toEqual([{ status: "sent", recipient_email: "src-njc@example.test" }]);
   const pending = await db<{ label: string; is_approved: boolean }[]>(
     `profile_tags?label=in.(Henna%20Art,Doula)&select=label,is_approved`,
   );

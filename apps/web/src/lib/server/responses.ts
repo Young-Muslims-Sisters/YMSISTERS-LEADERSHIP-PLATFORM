@@ -31,13 +31,13 @@ type Row = {
   };
   person: { first_name: string; last_name: string; email: string; phone: string | null; state: string | null; region: Named; subregion: Named; neighbor_net: Named };
   roles: RoleRow[];
-  deliveries: { status: EmailStatus; recipient_email: string | null; last_error: string | null; subregion: Named }[];
+  deliveries: { kind: string; status: EmailStatus; recipient_email: string | null; last_error: string | null; subregion: Named }[];
 };
 
 const COLUMNS =
   "id, user_id, revision, involvement, submitted_at, identity_match, answers, " +
   "person:users!annual_submissions_user_id_fkey(first_name, last_name, email, phone, state, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name)), " +
-  `roles:role_assignments(${ROLE_COLUMNS}), deliveries:notification_deliveries(status, recipient_email, last_error, subregion:subregions(name))`;
+  `roles:role_assignments(${ROLE_COLUMNS}), deliveries:notification_deliveries(kind, status, recipient_email, last_error, subregion:subregions(name))`;
 
 const PAGE_SIZE = 1000;
 const labels = (list?: Labels) => (list ?? []).map((t) => t.label);
@@ -50,7 +50,7 @@ const orgs = (list?: Orgs) =>
 
 function toResponse(r: Row): Response {
   const { submitted: s } = r.answers;
-  const delivery = r.deliveries[0];
+  const delivery = r.deliveries.find((d) => d.kind === "src_group");
   const positions = r.roles.map((role) => ({ ...toPosition(role), isCurrent: role.is_current }));
   return {
     id: r.id,

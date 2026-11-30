@@ -61,6 +61,7 @@ Settings files are never committed. Never share `SUPABASE_SERVICE_ROLE_KEY`.
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (mark **Sensitive**) |
    | `FORM_CYCLE_YEAR` | `2027` |
+   | Email settings | See [SRC emails](docs/SRC_EMAILS.md#still-needed-before-emails-go-out-for-real) |
 
 3. **Supabase > Authentication > URL Configuration:** set the Site URL to your site, and add `https://YOUR-SITE/auth/callback**` to Redirect URLs.
 
@@ -83,12 +84,13 @@ Settings files are never committed. Never share `SUPABASE_SERVICE_ROLE_KEY`.
 | Allowed email domain | Run `insert into private.allowed_domains values ('new-domain.org');` and update `apps/web/src/lib/ym.ts` |
 | IT access | Run `insert into private.it_admins values ('name@ymsisters.com');` |
 | Glossary | Edit `apps/web/src/lib/glossary.ts` |
+| SRC email recipients | Edit `supabase/notification_recipients.sql`, then run it on the live database |
 
 Never run `seeds/local_auth.sql` or `seed.sql` on the live database.
 
 ## Not built yet
 
-- Sending SRC emails ([what's needed](docs/SRC_EMAILS.md))
+- Real SRC email sending: code is done, needs the sending account ([what's needed](docs/SRC_EMAILS.md))
 - Spam protection on the form
 - Correcting answers from the IT dashboard
 

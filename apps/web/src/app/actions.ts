@@ -4,6 +4,8 @@ import { annualFormSchema, fieldErrors, type AnnualFormValues } from "@/lib/form
 import { env } from "@/lib/server/env";
 import { checkIdentity } from "@/lib/server/identity";
 import { submitAnnualForm } from "@/lib/server/submission";
+import { sendQueuedNotifications } from "@/lib/server/notifications";
+import { after } from "next/server";
 
 // Anyone can call this, so every input is re-validated here.
 
@@ -28,7 +30,9 @@ export async function submitForm(values: AnnualFormValues): Promise<ActionResult
     if (identity === "too_many_attempts") {
       return { ok: false, error: "Too many attempts for this email. Please try again in an hour." };
     }
-    await submitAnnualForm(parsed.data, env.cycleYear);
+    const { submission_id } = await submitAnnualForm(parsed.data, env.cycleYear);
+    // The SRC email goes out after the response; a failure is retried later and never undoes the submission.
+    after(() => sendQueuedNotifications(submission_id).catch((err) => console.error("[form] SRC email failed", err)));
     return { ok: true };
   } catch (err) {
     console.error("[form] submitForm failed", err);

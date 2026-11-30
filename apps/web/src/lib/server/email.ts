@@ -1,31 +1,44 @@
 import "server-only";
+import { createTransport } from "nodemailer";
 import { env } from "./env";
 
-export type Email = { to: string; subject: string; text: string };
+export type Email = { to: string; subject: string; text: string; replyTo?: string };
 
-// mailpit = local inbox, console = log only, smtp = not set up yet. Nothing calls this yet (see docs/SRC_EMAILS.md).
-export async function sendEmail(email: Email): Promise<void> {
+// mailpit = local inbox, console = log only, smtp = real provider (e.g. Google Workspace).
+// Returns the provider's message id when there is one.
+export async function sendEmail(email: Email): Promise<string | null> {
   switch (env.emailTransport) {
     case "mailpit":
       return sendViaMailpit(email);
     case "console":
       console.info(`[email] to=${email.to} subject=${JSON.stringify(email.subject)}\n${email.text}`);
-      return;
+      return null;
     case "smtp":
-      throw new Error("EMAIL_TRANSPORT=smtp is not configured yet. Choose and set up the provider before production.");
+      return sendViaSmtp(email);
+    case "off":
+      throw new Error("EMAIL_TRANSPORT is not set");
     default:
       throw new Error(`Unknown EMAIL_TRANSPORT ${String(env.emailTransport)}`);
   }
 }
 
-async function sendViaMailpit({ to, subject, text }: Email) {
+async function sendViaSmtp({ to, subject, text, replyTo }: Email) {
+  const { host, port, user, pass } = env.smtp;
+  const transport = createTransport({ host, port, secure: port === 465, auth: { user, pass } });
+  const info = await transport.sendMail({ from: env.emailFrom, to, subject, text, replyTo });
+  return info.messageId ?? null;
+}
+
+async function sendViaMailpit({ to, subject, text, replyTo }: Email) {
   const from = parseAddress(env.emailFrom);
   const res = await fetch(`${env.mailpitUrl}/api/v1/send`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ From: from, To: [{ Email: to }], Subject: subject, Text: text }),
+    body: JSON.stringify({ From: from, To: [{ Email: to }], Subject: subject, Text: text, ...(replyTo && { ReplyTo: [{ Email: replyTo }] }) }),
   });
   if (!res.ok) throw new Error(`Mailpit send failed: ${res.status}`);
+  const body = (await res.json().catch(() => null)) as { ID?: string } | null;
+  return body?.ID ?? null;
 }
 
 function parseAddress(value: string): { Email: string; Name?: string } {

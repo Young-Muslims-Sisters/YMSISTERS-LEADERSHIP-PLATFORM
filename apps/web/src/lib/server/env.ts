@@ -23,12 +23,29 @@ export const env = {
     return year;
   },
   get emailTransport() {
-    return (process.env.EMAIL_TRANSPORT ?? "console") as "console" | "mailpit" | "smtp";
+    // Unset = off: emails stay queued (and are sent later) until a transport is chosen.
+    return (process.env.EMAIL_TRANSPORT || "off") as "off" | "console" | "mailpit" | "smtp";
   },
   get emailFrom() {
     return process.env.EMAIL_FROM ?? "YM Sisters Leadership <no-reply@example.org>";
   },
   get mailpitUrl() {
     return process.env.MAILPIT_URL ?? "http://127.0.0.1:54424";
+  },
+  get smtp() {
+    return {
+      host: required("SMTP_HOST"),
+      port: Number(process.env.SMTP_PORT ?? "465"),
+      user: required("SMTP_USER"),
+      pass: required("SMTP_PASSWORD"),
+    };
+  },
+  // Who SRCs should contact when something in a notification is wrong.
+  get itContactEmail() {
+    return process.env.IT_CONTACT_EMAIL || null;
+  },
+  // Protects the retry endpoint that Vercel Cron calls.
+  get cronSecret() {
+    return process.env.CRON_SECRET || null;
   },
 };
