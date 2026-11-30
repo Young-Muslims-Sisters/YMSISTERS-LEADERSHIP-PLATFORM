@@ -40,6 +40,18 @@ export const env = {
       pass: required("SMTP_PASSWORD"),
     };
   },
+  // Emails wait as queued until this time (ISO, e.g. 2026-12-04T12:00:00Z), then go out on the next run.
+  get emailStartAt() {
+    const value = process.env.EMAIL_START_AT;
+    if (!value) return null;
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) throw new Error("EMAIL_START_AT must be an ISO date and time");
+    return date;
+  },
+  // Links in emails.
+  get siteUrl() {
+    return process.env.VERCEL_ENV === "production" ? "https://ymleadership.app" : "http://localhost:3000";
+  },
   // Who SRCs should contact when something in a notification is wrong.
   get itContactEmail() {
     return process.env.IT_CONTACT_EMAIL || null;

@@ -20,16 +20,31 @@ const COLUMNS =
 
 // Sends queued emails: one submission's (right after it is saved), or every
 // due one (retries). Each email is claimed first, so it goes out once.
-// With EMAIL_TRANSPORT unset, emails stay queued until sending is set up.
+// With EMAIL_TRANSPORT unset, or before EMAIL_START_AT, emails stay queued.
 export async function sendQueuedNotifications(submissionId?: string): Promise<{ sent: number; failed: number }> {
-  if (env.emailTransport === "off") return { sent: 0, failed: 0 };
+  const startAt = env.emailStartAt;
+  if (env.emailTransport === "off" || (startAt && Date.now() < startAt.getTime())) return { sent: 0, failed: 0 };
   const db = supabaseAdmin();
-  const { data, error } = await db.rpc("claim_notification_deliveries", { p_limit: 20, p_submission_id: submissionId ?? null });
-  if (error) throw error;
+  const totals = { sent: 0, failed: 0 };
+  // Up to 200 per run, so a backlog clears in one daily run.
+  for (let batch = 0; batch < 10; batch++) {
+    const { data, error } = await db.rpc("claim_notification_deliveries", { p_limit: BATCH, p_submission_id: submissionId ?? null });
+    if (error) throw error;
+    const { sent, failed } = await sendClaimed(data as Delivery[]);
+    totals.sent += sent;
+    totals.failed += failed;
+    if (data.length < BATCH) break;
+  }
+  return totals;
+}
 
+const BATCH = 20;
+
+async function sendClaimed(deliveries: Delivery[]) {
+  const db = supabaseAdmin();
   let sent = 0;
   let failed = 0;
-  for (const delivery of data as Delivery[]) {
+  for (const delivery of deliveries) {
     let messageId: string | null = null;
     let failure: string | null = null;
     try {
@@ -78,6 +93,8 @@ function notificationEmail(s: Submission, to: string): Email {
     `Involvement: ${s.involvement === "cloud" ? "Cloud" : "Active leadership"}`,
     ...(current.length ? ["Current positions:", ...current] : []),
     "",
+    `See everyone in the leadership directory: ${env.siteUrl}/directory`,
+    "",
     it
       ? `This email is just to update you. If something here looks wrong, email YM Sisters IT at ${it} so we can get it fixed!`
       : "This email is just to update you. If something here looks wrong, let YM Sisters IT know so we can get it fixed!",
@@ -103,6 +120,8 @@ function ymEmailRequest(s: Submission, to: string): Email {
     `Personal email: ${p.email}`,
     ...(p.phone ? [`Phone: ${p.phone}`] : []),
     `Location: ${locationOf(p)}`,
+    "",
+    `IT dashboard: ${env.siteUrl}/admin`,
   ].join("\n");
   return { to, subject: `YM email needed: ${name}`, text };
 }

@@ -22,10 +22,15 @@ export async function sendEmail(email: Email): Promise<string | null> {
   }
 }
 
+let smtp: ReturnType<typeof createTransport> | undefined;
+
 async function sendViaSmtp({ to, subject, text, replyTo }: Email) {
-  const { host, port, user, pass } = env.smtp;
-  const transport = createTransport({ host, port, secure: port === 465, auth: { user, pass } });
-  const info = await transport.sendMail({ from: env.emailFrom, to, subject, text, replyTo });
+  // One pooled connection, reused across the emails in a run.
+  if (!smtp) {
+    const { host, port, user, pass } = env.smtp;
+    smtp = createTransport({ pool: true, maxConnections: 1, host, port, secure: port === 465, auth: { user, pass } });
+  }
+  const info = await smtp.sendMail({ from: env.emailFrom, to, subject, text, replyTo });
   return info.messageId ?? null;
 }
 
