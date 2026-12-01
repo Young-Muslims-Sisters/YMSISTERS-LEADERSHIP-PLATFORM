@@ -20,9 +20,9 @@ export async function exportCsv(ids: string[] | null): Promise<string> {
   const byId = new Map(people.map((p) => [p.id, p]));
   const chosen = wanted ? wanted.flatMap((id) => byId.get(id) ?? []) : people;
 
-  const header = ["Name", "Roles", "Email", "Phone", "State", "SR / Region", "NeighborNet", "Status", "Skills", "YM Interests"];
+  const header = ["Name", "Roles", "YM Email", "Email", "Phone", "State", "SR / Region", "NeighborNet", "Status", "Skills", "YM Interests"];
   const rows = chosen.map((p) => [
-    fullName(p), p.current.map(positionLabel).join("; "), p.email, p.phone, p.state, p.location, p.neighborNet, p.status,
+    fullName(p), p.current.map(positionLabel).join("; "), p.ymEmail, p.email, p.phone, p.state, p.location, p.neighborNet, p.status,
     p.tags.skill.join("; "), p.tags.interest.join("; "),
   ]);
   return [header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");

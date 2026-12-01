@@ -1,4 +1,5 @@
-import { CloudHelp } from "../CloudHelp";
+import { CLOUD } from "@/lib/glossary";
+import { TermHelp } from "../TermHelp";
 import { Card, FieldError } from "../fields";
 import { describe, type ScreenProps } from "./shared";
 
@@ -38,7 +39,7 @@ export function InvolvementScreen({ values, set, err, cycleYear }: ScreenProps &
                     <label htmlFor={inputId} className="cursor-pointer text-[16px] font-bold text-forest-950 after:absolute after:inset-0">
                       {c.title}
                     </label>
-                    {c.value === "cloud" && <CloudHelp />}
+                    {c.value === "cloud" && <TermHelp term={CLOUD} note="Cloud is not assigned automatically, so please select it each year." />}
                   </div>
                   <p id={`${inputId}-body`} className="mt-0.5 text-[13px] text-muted">{c.body}</p>
                 </div>

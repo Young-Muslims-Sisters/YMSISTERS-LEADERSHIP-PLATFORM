@@ -1,21 +1,23 @@
 "use client";
 
 import { useId } from "react";
-import { CLOUD } from "@/lib/glossary";
+import type { Term } from "@/lib/glossary";
 import { ArrowRightIcon } from "./icons";
 import { usePopover } from "./usePopover";
 
-export function CloudHelp() {
+// A "?" next to a YM term that explains it, with a link to the full glossary.
+export function TermHelp({ term, note }: { term: Term; note?: string }) {
   const { open, setOpen, ref } = usePopover<HTMLDivElement>();
   const panelId = useId();
+  const question = `What is ${term.short}?`;
 
   return (
-    <div ref={ref} className={`relative inline-flex ${open ? "z-30" : "z-10"}`}>
+    <div ref={ref} className={`relative inline-flex align-middle ${open ? "z-30" : "z-10"}`}>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label="What is Cloud?"
+        aria-label={question}
         onClick={() => setOpen(!open)}
         className={`grid size-5 place-items-center rounded-full text-[12px] leading-none font-semibold transition-colors ${
           open ? "bg-forest-600 text-white" : "bg-mint-100 text-forest-600 hover:bg-forest-600 hover:text-white"
@@ -27,12 +29,13 @@ export function CloudHelp() {
         <div
           id={panelId}
           role="dialog"
-          aria-label="What is Cloud?"
-          className="absolute top-7 left-0 w-[min(320px,80vw)] rounded-xl border border-sage-200 bg-white p-4 text-[13px] leading-relaxed text-ink shadow-card max-sm:-left-44"
+          aria-label={question}
+          className="absolute top-7 left-0 w-[min(320px,80vw)] rounded-xl border border-sage-200 bg-white p-4 text-left text-[13px] leading-relaxed font-normal text-ink shadow-card max-sm:-left-44"
         >
-          <p className="font-bold text-forest-950">What is Cloud?</p>
-          <p className="mt-1">{CLOUD.definition}</p>
-          <p className="mt-2">Cloud is not assigned automatically, so please select it each year.</p>
+          <p className="font-bold text-forest-950">{question}</p>
+          {term.name && <p className="mt-1 font-semibold text-forest-950">{term.name}</p>}
+          <p className="mt-1">{term.definition}</p>
+          {note && <p className="mt-2">{note}</p>}
           {/* A new tab, so answers in progress are not lost. */}
           <a
             href="/glossary"

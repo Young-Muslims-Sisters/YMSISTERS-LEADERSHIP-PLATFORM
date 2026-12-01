@@ -7,7 +7,6 @@
 -- Massachusetts are expansion subregions.
 insert into public.regions (code, name) values
   ('EAST', 'East'),
-  ('MIDWEST', 'MidWest'),
   ('WEST', 'West'),
   ('EXPANSION', 'Expansion')
 on conflict (code) do update set name = excluded.name;
@@ -142,11 +141,6 @@ from (values
   ('EAST', 'EAST-PENNSYLVANIA-DEVON', 'Devon', 'Pennsylvania'),
   ('EAST', 'EAST-MAINE-PORTLAND', 'Portland', 'Maine'),
   ('EAST', 'EAST-NORTH-CAROLINA-CHARLOTTE', 'Charlotte', 'North Carolina'),
-  ('MIDWEST', 'MIDWEST-INDIANA-NORTH-INDY', 'North Indy', 'Indiana'),
-  ('MIDWEST', 'MIDWEST-INDIANA-WEST-INDY', 'West Indy', 'Indiana'),
-  ('MIDWEST', 'MIDWEST-IOWA-DES-MOINES', 'Des Moines', 'Iowa'),
-  ('MIDWEST', 'MIDWEST-KENTUCKY-LEXINGTON', 'Lexington', 'Kentucky'),
-  ('MIDWEST', 'MIDWEST-OHIO-COLUMBUS', 'Columbus', 'Ohio'),
   ('WEST', 'WEST-CALIFORNIA-LOS-ANGELES', 'Los Angeles', 'California'),
   ('WEST', 'WEST-CALIFORNIA-SACRAMENTO', 'Sacramento', 'California'),
   ('WEST', 'WEST-CALIFORNIA-BERKELEY', 'Berkeley', 'California'),
@@ -156,22 +150,27 @@ from (values
   ('WEST', 'WEST-WASHINGTON-BOTHELL', 'Bothell', 'Washington'),
   ('EXPANSION', 'EXPANSION-CALIFORNIA-ORANGE-COUNTY', 'Orange County', 'California'),
   ('EXPANSION', 'EXPANSION-INDIANA-EVANSVILLE', 'Evansville', 'Indiana'),
+  ('EXPANSION', 'EXPANSION-INDIANA-NORTH-INDY', 'North Indy', 'Indiana'),
+  ('EXPANSION', 'EXPANSION-INDIANA-WEST-INDY', 'West Indy', 'Indiana'),
+  ('EXPANSION', 'EXPANSION-IOWA-DES-MOINES', 'Des Moines', 'Iowa'),
+  ('EXPANSION', 'EXPANSION-KENTUCKY-LEXINGTON', 'Lexington', 'Kentucky'),
   ('EXPANSION', 'EXPANSION-MINNESOTA-MINNEAPOLIS', 'Minneapolis', 'Minnesota'),
   ('EXPANSION', 'EXPANSION-OHIO-CINCINNATI', 'Cincinnati', 'Ohio'),
+  ('EXPANSION', 'EXPANSION-OHIO-COLUMBUS', 'Columbus', 'Ohio'),
   ('EXPANSION', 'EXPANSION-OKLAHOMA-OKLAHOMA-CITY', 'Oklahoma City', 'Oklahoma'),
-  ('EXPANSION', 'EXPANSION-PENNSYLVANIA-PHILLY', 'Philly', 'Pennsylvania'),
+  ('EXPANSION', 'EXPANSION-PENNSYLVANIA-ALLENTOWN', 'Allentown', 'Pennsylvania'),
   ('EXPANSION', 'EXPANSION-PENNSYLVANIA-HARRISBURG', 'Harrisburg', 'Pennsylvania'),
+  ('EXPANSION', 'EXPANSION-PENNSYLVANIA-ICWP', 'ICWP', 'Pennsylvania'),
   ('EXPANSION', 'EXPANSION-PENNSYLVANIA-KHAIR', 'Khair', 'Pennsylvania'),
   ('EXPANSION', 'EXPANSION-PENNSYLVANIA-NORTH-PENN', 'North Penn', 'Pennsylvania'),
+  ('EXPANSION', 'EXPANSION-PENNSYLVANIA-PHILLY', 'Philly', 'Pennsylvania'),
   ('EXPANSION', 'EXPANSION-PENNSYLVANIA-UPENN', 'UPenn', 'Pennsylvania'),
-  ('EXPANSION', 'EXPANSION-PENNSYLVANIA-ALLENTOWN', 'Allentown', 'Pennsylvania'),
-  ('EXPANSION', 'EXPANSION-PENNSYLVANIA-ICWP', 'ICWP', 'Pennsylvania'),
   ('EXPANSION', 'EXPANSION-TENNESSEE-FRANKLIN', 'Franklin', 'Tennessee'),
-  ('EXPANSION', 'EXPANSION-TEXAS-COLLEGE-STATION', 'College Station', 'Texas'),
-  ('EXPANSION', 'EXPANSION-TEXAS-ROUND-ROCK', 'Round Rock', 'Texas'),
-  ('EXPANSION', 'EXPANSION-TEXAS-DEZAVALA', 'DeZavala', 'Texas'),
   ('EXPANSION', 'EXPANSION-TEXAS-BRUSHY-CREEK', 'Brushy Creek', 'Texas'),
-  ('EXPANSION', 'EXPANSION-TEXAS-NUECES', 'Nueces', 'Texas')
+  ('EXPANSION', 'EXPANSION-TEXAS-COLLEGE-STATION', 'College Station', 'Texas'),
+  ('EXPANSION', 'EXPANSION-TEXAS-DEZAVALA', 'DeZavala', 'Texas'),
+  ('EXPANSION', 'EXPANSION-TEXAS-NUECES', 'Nueces', 'Texas'),
+  ('EXPANSION', 'EXPANSION-TEXAS-ROUND-ROCK', 'Round Rock', 'Texas')
 ) as v (region_code, code, name, state)
 join public.regions r on r.code = v.region_code
 on conflict (code) do update

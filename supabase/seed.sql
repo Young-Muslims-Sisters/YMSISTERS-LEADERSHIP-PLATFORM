@@ -9,6 +9,9 @@ select s.id, v.email
 from (values ('NJC', 'src-njc@example.test'), ('DALLAS', 'src-dallas@example.test')) as v (code, email)
 join public.subregions s on s.code = v.code;
 
+insert into private.region_email_routes (region_id, recipient_email)
+select r.id, 'rl-east@example.test' from public.regions r where r.code = 'EAST';
+
 -- Fictional submissions, through the real intake function -----------------
 select public.submit_annual_form(jsonb_build_object(
   'cycle_year', 2027, 'first_name', 'Amira', 'last_name', 'Example', 'email', 'amira@example.test',

@@ -68,10 +68,12 @@ function toPrivate(p: PrivateRow | undefined): PrivateDetails | null {
   if (!p) return null;
   const street = [p.address_line1, p.address_line2].filter(Boolean).join(", ");
   const place = [p.city, [p.state, p.postal_code].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-  return { ymEmail: p.ym_email, ymEmailStatus: p.ym_email_status, address: [street, place].filter(Boolean).join(", ") || null };
+  return { ymEmailStatus: p.ym_email_status, address: [street, place].filter(Boolean).join(", ") || null };
 }
 
-function toPerson(u: UserRow, privateRow?: PrivateRow): Person {
+type DetailsRow = { user_id: string; ym_email: string | null };
+
+function toPerson(u: UserRow, details: DetailsRow | undefined, privateRow?: PrivateRow): Person {
   const live = u.roles.filter((r) => !r.superseded_at);
   const tags: Person["tags"] = { skill: [], interest: [], school: [], field_of_study: [], occupation: [], organization: [] };
   for (const { tag } of u.tags) if (tag) tags[tag.kind].push(tag.label);
@@ -85,6 +87,7 @@ function toPerson(u: UserRow, privateRow?: PrivateRow): Person {
     firstName: u.first_name,
     lastName: u.last_name,
     email: u.email,
+    ymEmail: details?.ym_email ?? null,
     phone: u.phone,
     state: u.state,
     location: u.subregion?.name ?? u.region?.name ?? null,
@@ -114,11 +117,24 @@ export async function loadDirectory(): Promise<Person[]> {
     rows.push(...data);
     if (data.length < PAGE_SIZE) break;
   }
-  const details = await loadPrivateDetails();
-  return rows.map((u) => toPerson(u, details.get(u.id)));
+  const [details, privateDetails] = await Promise.all([loadDetails(), loadPrivateDetails()]);
+  return rows.map((u) => toPerson(u, details.get(u.id), privateDetails.get(u.id)));
 }
 
-// YM email and address. Database rules return rows to IT and the National Shura only.
+// YM emails, for everyone who can see the directory.
+async function loadDetails(): Promise<Map<string, DetailsRow>> {
+  const db = await supabaseSession();
+  const rows: DetailsRow[] = [];
+  for (;;) {
+    const { data, error } = await db.rpc("directory_details")
+      .order("user_id").range(rows.length, rows.length + PAGE_SIZE - 1);
+    if (error) throw error;
+    rows.push(...(data as DetailsRow[]));
+    if (data.length < PAGE_SIZE) return new Map(rows.map((r) => [r.user_id, r]));
+  }
+}
+
+// Address and YM email status. Database rules return rows to IT and the National Shura only.
 async function loadPrivateDetails(): Promise<Map<string, PrivateRow>> {
   const db = await supabaseSession();
   const rows: PrivateRow[] = [];

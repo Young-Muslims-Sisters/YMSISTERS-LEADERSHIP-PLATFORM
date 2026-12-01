@@ -21,6 +21,7 @@ export type Person = {
   firstName: string;
   lastName: string;
   email: string;
+  ymEmail: string | null;
   phone: string | null;
   state: string | null;
   location: string | null;
@@ -31,11 +32,11 @@ export type Person = {
   previous: Position[];
   tags: Record<TagKind, string[]>;
   organizations: { name: string; role: string | null; details: string | null }[];
-  // Only filled in for IT and the National Shura.
+  // Mailing address. Only filled in for IT and the National Shura.
   private: PrivateDetails | null;
 };
 
-export type PrivateDetails = { ymEmail: string | null; ymEmailStatus: string | null; address: string | null };
+export type PrivateDetails = { ymEmailStatus: string | null; address: string | null };
 
 export const YM_EMAIL_STATUS: Record<string, string> = { has: "Has one", needs: "Needs one created" };
 

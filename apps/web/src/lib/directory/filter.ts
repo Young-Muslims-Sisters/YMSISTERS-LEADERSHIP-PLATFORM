@@ -42,7 +42,7 @@ export type Sort = keyof typeof SORTS;
 
 const searchText = (p: Person) =>
   [
-    fullName(p), p.email, p.phone, p.phone?.replace(/\D/g, ""), p.state, p.location, p.neighborNet,
+    fullName(p), p.ymEmail, p.email, p.phone, p.phone?.replace(/\D/g, ""), p.state, p.location, p.neighborNet,
     ...p.current.flatMap((c) => [c.short, c.name]), ...p.previous.map((c) => c.name), ...Object.values(p.tags).flat(),
   ].join(" ").toLowerCase();
 

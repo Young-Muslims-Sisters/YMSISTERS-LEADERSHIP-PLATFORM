@@ -9,13 +9,16 @@ type Delivery = { id: string; submission_id: string; kind: "src_group" | "ym_ema
 type Submission = {
   cycle_year: number;
   involvement: string;
-  person: { first_name: string; last_name: string; email: string; phone: string | null; region: Named; subregion: Named; neighbor_net: Named };
+  person: {
+    first_name: string; last_name: string; email: string; phone: string | null; region: Named; subregion: Named; neighbor_net: Named;
+    details: { ym_email: string | null } | null;
+  };
   roles: RoleRow[];
 };
 
 const COLUMNS =
   "cycle_year, involvement, " +
-  "person:users!annual_submissions_user_id_fkey(first_name, last_name, email, phone, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name)), " +
+  "person:users!annual_submissions_user_id_fkey(first_name, last_name, email, phone, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name), details:user_private_details(ym_email)), " +
   `roles:role_assignments(${ROLE_COLUMNS})`;
 
 // Sends queued emails: one submission's (right after it is saved), or every
@@ -88,6 +91,7 @@ function notificationEmail(s: Submission, to: string): Email {
     `${name} just filled out the ${s.cycle_year} YM Sisters leadership form, and the leadership directory has been updated!`,
     "",
     `Name: ${name}`,
+    ...(p.details?.ym_email ? [`YM email: ${p.details.ym_email}`] : []),
     `Email: ${p.email}`,
     `Location: ${location}`,
     `Involvement: ${s.involvement === "cloud" ? "Cloud" : "Active leadership"}`,

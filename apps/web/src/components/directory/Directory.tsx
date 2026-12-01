@@ -123,6 +123,7 @@ function PeopleList({ people, onOpen }: { people: Person[]; onOpen: (p: Person) 
             </td>
             <td className={`max-lg:col-span-2 max-lg:row-start-3 max-lg:mt-3 ${pills(p).length ? "" : "max-lg:hidden"}`}><span className="flex flex-wrap gap-1.5"><RolePills roles={pills(p)} /></span></td>
             <td className="max-lg:col-span-2 max-lg:row-start-4 max-lg:mt-3 max-lg:border-t max-lg:border-line max-lg:pt-2">
+              {p.ymEmail && <a href={`mailto:${p.ymEmail}`} className={linkClass}><MailIcon className={contactIcon} />{p.ymEmail}</a>}
               <a href={`mailto:${p.email}`} className={linkClass}><MailIcon className={contactIcon} />{p.email}</a>
               {p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className={linkClass}><PhoneIcon className={contactIcon} />{p.phone}</a>}
             </td>

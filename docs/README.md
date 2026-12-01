@@ -23,7 +23,10 @@ Replace the annual Google Form and spreadsheet with one platform for collecting 
 - IT dashboard access is limited to listed emails (currently the IT lead only).
 - People sign in again every 7 days, so a suspended mailbox loses access.
 - Domains and IT emails are rows in `private.allowed_domains` and `private.it_admins`; changing one is a single SQL statement.
-- YM email and mailing address (decided 2026-11-27) are visible only to IT and the National Shura. National Shura accounts are rows in `private.national_shura`; they get directory access plus these two fields, never raw submissions or the IT dashboard.
+- Mailing address is visible only to IT and the National Shura. National Shura accounts are rows in `private.national_shura`; they get directory access plus addresses, never raw submissions or the IT dashboard.
+- YM email and personal email are both shown to everyone who can see the directory (decided 2026-11-30, replaces the 2026-11-27 rule that hid YM emails).
+- Regions are East, West and Expansion (decided 2026-11-30: MidWest is no longer a region; its NeighborNets are Expansion).
+- Answers with a region but no subregion email that region's Regional Lead instead of an SRC; areas with neither go to the fallback recipient (IT). Addresses are set in `supabase/notification_recipients.sql`.
 - Invitations come later.
 
 **Email provider:** probably Google Workspace/Gmail for sending SRC notifications. Keep the provider-neutral adapter.

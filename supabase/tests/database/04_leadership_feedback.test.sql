@@ -1,7 +1,7 @@
 -- Position details, organization details, private details and locations. Run with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(24);
 
 create function pg_temp.sign_in(n int) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object(
@@ -76,14 +76,21 @@ select is(
   array['needs', 'none'], 'resubmitting replaces the private details');
 
 -- Who can read private details -------------------------------------------
+select lives_ok(
+  $$select public.submit_annual_form(
+      pg_temp.payload('public@example.test', '{"ym_email_status": "has", "ym_email": "public@ymsisters.com", "city": "Edison"}'))$$,
+  'someone else submits with a YM email');
 set local role anon;
 select throws_ok('select * from public.user_private_details', '42501', null, 'anon cannot read private details');
+select throws_ok('select * from public.directory_details()', '42501', null, 'anon cannot read directory details');
 reset role;
 set local role authenticated;
 select pg_temp.sign_in(1);
 select is(public.my_access(), 'member', 'member signs in');
 select is_empty('select 1 from public.user_private_details', 'a member sees no private details');
 select isnt_empty('select 1 from public.users', 'the member still sees the directory');
+select is((select ym_email from public.directory_details() where ym_email like 'public@%'),
+  'public@ymsisters.com', 'a member sees YM emails, but not addresses');
 select pg_temp.sign_in(2);
 select is(public.my_access(), 'member', 'National Shura has member access, not IT');
 select isnt_empty('select 1 from public.user_private_details', 'National Shura sees private details');

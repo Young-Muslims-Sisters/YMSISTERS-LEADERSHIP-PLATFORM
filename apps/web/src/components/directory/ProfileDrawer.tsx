@@ -20,6 +20,7 @@ export function ProfileDrawer({ person: p, onClose }: { person: Person; onClose:
           </div>
         </div>
         <div className="mt-4 grid gap-1 text-[13px]">
+          {p.ymEmail && <a href={`mailto:${p.ymEmail}`} className="break-all text-forest-600 hover:underline">{p.ymEmail}</a>}
           <a href={`mailto:${p.email}`} className="break-all text-forest-600 hover:underline">{p.email}</a>
           {p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className="text-forest-600 hover:underline">{p.phone}</a>}
         </div>
@@ -89,7 +90,7 @@ export function ProfileDrawer({ person: p, onClose }: { person: Person; onClose:
       {p.private && (
         <Section title="Private: IT and National Shura only" warm>
           <Facts rows={[
-            ["YM email", p.private.ymEmail ?? (p.private.ymEmailStatus ? YM_EMAIL_STATUS[p.private.ymEmailStatus] : null)],
+            ...(!p.ymEmail && p.private.ymEmailStatus ? [["YM email", YM_EMAIL_STATUS[p.private.ymEmailStatus]] as [string, string]] : []),
             ["Mailing address", p.private.address],
           ]} />
         </Section>

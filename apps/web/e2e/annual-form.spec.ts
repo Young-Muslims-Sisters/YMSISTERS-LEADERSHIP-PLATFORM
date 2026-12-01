@@ -217,6 +217,18 @@ test("active leader completes the form and lands in the directory", async ({ pag
     `profile_tags?label=in.(Henna%20Art,Doula)&select=label,is_approved`,
   );
   expect(pending.every((t) => t.is_approved === false)).toBe(true);
+
+  // A member sees their YM email on their profile, but not their address.
+  await page.goto("/directory");
+  await page.getByRole("button", { name: "Test member" }).click();
+  await expect(page).toHaveURL("/directory");
+  await page.addStyleTag({ content: "nextjs-portal { display: none }" });
+  await page.getByRole("searchbox").fill(email);
+  await page.getByRole("button", { name: "Test Walkthrough" }).click();
+  const profile = page.getByRole("dialog", { name: "Leadership Profile" });
+  await expect(profile.getByRole("link", { name: "walkthrough@ymsisters.com" })).toBeVisible();
+  await shot(page, "07-profile");
+  expect(await page.content()).not.toContain("08817");
 });
 
 test("Cloud path skips current positions", async ({ page }) => {
