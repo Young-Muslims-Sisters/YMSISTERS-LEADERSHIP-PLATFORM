@@ -56,7 +56,7 @@ The approved Figma form is the source of truth for wording, ordering, conditiona
 
 - Identity/contact: first name, last name, email, phone, birthday.
 - Organizational location: state, region/subregion (SR), NeighborNet (NN).
-- 2027 involvement: Active Leadership or Interested in Cloud, plus current position(s), team(s), and applicable term dates.
+- 2027 involvement: Active Leadership or I am Cloud, plus current position(s), team(s), and applicable term dates.
 - YM background: prior leadership positions and years; skills and YM interests.
 - Background: field(s) of study, organizations, other information, and multi-select ethnicity where shown in the approved form.
 

@@ -244,9 +244,9 @@ test("Cloud path skips current positions", async ({ page }) => {
   await cont(page);
   await pick(page, /^State \(required/, "Tex", "Texas");
   await pick(page, /Subregion \(SR\)/, "West", /^West$/);
-  await pick(page, /NeighborNet/, "Bothell");
+  await pick(page, /NeighborNet/, "Redmond");
   await cont(page);
-  await page.getByText("Interested in Cloud", { exact: true }).click();
+  await page.getByText("I am Cloud", { exact: true }).click();
   await cont(page);
   await expect(page.getByRole("heading", { name: "Leadership History" })).toBeVisible();
   await page.getByLabel(/I have not previously held/).check();
@@ -258,7 +258,7 @@ test("Cloud path skips current positions", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Background & Connections", exact: true })).toBeVisible();
   await cont(page);
   await expect(page.getByRole("heading", { name: "Review Your Information", exact: true })).toBeVisible();
-  await expect(page.getByText(/Interested in Cloud/)).toBeVisible();
+  await expect(page.getByText(/I am Cloud/)).toBeVisible();
   await page.getByRole("button", { name: /Submit Form/ }).click();
   await expect(page.getByRole("heading", { name: /has been submitted/ })).toBeVisible({ timeout: 20_000 });
 
@@ -284,7 +284,7 @@ test("an existing profile cannot be changed without the matching date of birth",
     await pick(page, /^State \(required/, "Tex", "Texas");
     await pick(page, /Subregion \(SR\)/, "West", /^West$/);
     await cont(page);
-    await page.getByText("Interested in Cloud", { exact: true }).click();
+    await page.getByText("I am Cloud", { exact: true }).click();
     await cont(page);
     await page.getByLabel(/I have not previously held/).check();
     for (let i = 0; i < 4; i++) await cont(page);

@@ -4,10 +4,10 @@ import { useState, useTransition } from "react";
 import { deletePerson } from "@/app/admin/actions";
 import { secondaryButton } from "@/components/ui/buttons";
 
-type Props = { userId: string; name: string; onDeleted: () => void };
+type Props = { userId: string; name: string; responses: number; onDeleted: () => void };
 
 // Asks once more before deleting, because it cannot be undone.
-export function DeletePerson({ userId, name, onDeleted }: Props) {
+export function DeletePerson({ userId, name, responses, onDeleted }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -32,7 +32,8 @@ export function DeletePerson({ userId, name, onDeleted }: Props) {
     <section aria-label="Confirm delete" className="mt-6 rounded-xl border border-danger p-4">
       <p className="text-[14px] font-semibold text-forest-950">Delete {name}?</p>
       <p className="mt-1 text-[13px] leading-relaxed text-ink">
-        This permanently removes their directory profile and all their responses from every year. It can’t be undone.
+        This permanently removes the person: their directory profile and all their responses
+        {responses > 1 ? ` (${responses} this year)` : ""}, plus any emails about them that haven’t gone out yet. It can’t be undone.
       </p>
       {failed && <p role="alert" className="mt-2 text-[13px] font-medium text-danger">That didn’t work. Please try again.</p>}
       <div className="mt-4 flex flex-wrap gap-3">

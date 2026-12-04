@@ -82,7 +82,7 @@ test("the thank-you screen leads back to an empty start", async ({ page }) => {
   await pick(page, /^State \(required/, "Washington");
   await pick(page, /Subregion/, "New Jersey Central");
   await cont(page);
-  await page.getByText("Interested in Cloud", { exact: true }).click();
+  await page.getByText("I am Cloud", { exact: true }).click();
   await cont(page);
   await heading(page, "Leadership History");
   await page.getByRole("checkbox").first().check();

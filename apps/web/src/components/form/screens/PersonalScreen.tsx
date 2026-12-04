@@ -25,7 +25,7 @@ export function PersonalScreen({ values, set, err }: ScreenProps) {
           <TagPicker id="ethnicity" labelledBy="ethnicity-label" options={ETHNICITIES}
             value={values.ethnicity.map(toEthnicityTag)}
             onChange={(v) => set("ethnicity", v.map((t) => ({ label: t.label })))}
-            placeholder="Select all that apply" />
+            placeholder="Select all that apply, or type your own" />
         </div>
       </div>
     </Card>

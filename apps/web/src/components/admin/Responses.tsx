@@ -51,13 +51,20 @@ export function Responses({ responses, profileCount, cycleYear }: Props) {
   const [sort, setSort] = useState<keyof typeof SORTS>("newest");
   const [open, setOpen] = useState<Response | null>(null);
 
+  // One row per person: their latest response. Earlier ones are shown in the drawer.
+  const { rows, history } = useMemo(() => {
+    const history = new Map<string, Response[]>();
+    for (const r of responses) history.set(r.userId, [...(history.get(r.userId) ?? []), r]);
+    return { rows: [...history.values()].map((list) => list[0]), history };
+  }, [responses]);
+
   const options = useMemo(
-    () => Object.fromEntries(FIELDS.map(({ key }) => [key, [...new Set(responses.map((r) => value(r, key)))].sort().map((v) => ({ value: v, label: v }))])) as Record<Key, ComboOption[]>,
-    [responses],
+    () => Object.fromEntries(FIELDS.map(({ key }) => [key, [...new Set(rows.map((r) => value(r, key)))].sort().map((v) => ({ value: v, label: v }))])) as Record<Key, ComboOption[]>,
+    [rows],
   );
   const results = useMemo(() => {
     const words = search.toLowerCase().split(/\s+/).filter(Boolean);
-    const found = responses.filter((r) => {
+    const found = rows.filter((r) => {
       const text = [r.name, r.email, r.location, r.neighborNet, ...r.current.flatMap((c) => [c.short, c.name])].join(" ").toLowerCase();
       return (
         words.every((w) => text.includes(w)) &&
@@ -66,22 +73,18 @@ export function Responses({ responses, profileCount, cycleYear }: Props) {
     });
     if (sort === "name") return found.sort((a, b) => a.name.localeCompare(b.name));
     return sort === "oldest" ? found.reverse() : found;
-  }, [responses, search, filters, sort]);
+  }, [rows, search, filters, sort]);
 
   const { visible, pagination } = usePaged(results, JSON.stringify([search, filters, sort]));
-  const submitted = new Set(responses.map((r) => r.userId)).size;
-  const issues = responses.filter((r) => r.emailStatus === "failed" || r.emailStatus === "no_route").length;
-  // Latest response per person, so someone who later got an email is not counted.
-  const latest = new Map<string, Response>();
-  for (const r of responses) if (!latest.has(r.userId)) latest.set(r.userId, r);
-  const needYmEmail = [...latest.values()].filter((r) => r.needsYmEmail).length;
+  const issues = rows.filter((r) => r.emailStatus === "failed" || r.emailStatus === "no_route").length;
+  const needYmEmail = rows.filter((r) => r.needsYmEmail).length;
   const filterCount = FIELDS.filter(({ key }) => filters[key].length > 0).length;
 
   return (
     <>
       <PageTitle aside={<DashboardGuide />} subtitle={`Manage ${cycleYear} leadership submissions and SRC notifications.`}>IT Dashboard</PageTitle>
       <dl className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-4 lg:grid-cols-4">
-        {([["Leadership profiles", profileCount], [`${cycleYear} forms submitted`, `${submitted} / ${profileCount}`], ["Notification issues", issues], ["Need a YM email", needYmEmail]] as const).map(([label, n]) => (
+        {([["Leadership profiles", profileCount], [`${cycleYear} forms submitted`, `${rows.length} / ${profileCount}`], ["Notification issues", issues], ["Need a YM email", needYmEmail]] as const).map(([label, n]) => (
           <div key={label} className={`flex flex-col justify-between rounded-xl border p-3 sm:p-4 ${
             label === "Need a YM email" && n ? "border-[#c9b6e8] bg-[#f4effb]" : "border-sage-300 bg-white"
           }`}>
@@ -111,6 +114,9 @@ export function Responses({ responses, profileCount, cycleYear }: Props) {
               <tr key={r.id} className="relative border-t border-line hover:bg-mint-25 max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:rounded-2xl max-md:border max-md:border-sage-200 max-md:bg-white max-md:p-4 max-md:shadow-sm md:[&>td]:px-4 md:[&>td]:py-3.5">
                 <td className="max-md:col-start-1 max-md:row-start-1">
                   <button type="button" onClick={() => setOpen(r)} className="text-left font-semibold text-forest-950 after:absolute after:inset-0 max-md:text-[16px]">{r.name}</button>
+                  {history.get(r.userId)!.length > 1 && (
+                    <span className="block text-[12px] text-muted">{history.get(r.userId)!.length} responses</span>
+                  )}
                 </td>
                 <td className="max-md:col-start-1 max-md:row-start-2">{roleNames(r)}</td>
                 <td className="max-md:col-start-1 max-md:row-start-3 max-md:text-muted">{r.location ?? "—"}</td>
@@ -137,16 +143,16 @@ export function Responses({ responses, profileCount, cycleYear }: Props) {
             setFiltering(false);
           }} />
       )}
-      {open && <ResponseDrawer response={open} onClose={() => setOpen(null)} />}
+      {open && <ResponseDrawer response={open} earlier={history.get(open.userId)!.slice(1)} onClose={() => setOpen(null)} />}
     </>
   );
 }
 
-function ResponseDrawer({ response: r, onClose }: { response: Response; onClose: () => void }) {
+function ResponseDrawer({ response: r, earlier, onClose }: { response: Response; earlier: Response[]; onClose: () => void }) {
   const positions = (list: Response["current"]) => list.map((p) => [[positionLabel(p), years(p)].filter(Boolean).join(", "), p.description].filter(Boolean).join(": ")).join("\n");
   return (
     <Dialog title={r.name} variant="drawer" onClose={onClose}>
-      <p className="text-[13px] text-muted">Submitted {date(r.submittedAt)}{r.revision > 1 && ` (update ${r.revision})`}. Contains private answers.</p>
+      <p className="text-[13px] text-muted">Submitted {date(r.submittedAt)}{earlier.length > 0 && " (latest)"}. Contains private answers.</p>
       {r.possibleDuplicate && (
         <p className="mt-3 rounded-lg bg-sand p-3 text-[13px]">Someone with this name already has a profile under another email. Check whether they are the same person.</p>
       )}
@@ -167,7 +173,20 @@ function ResponseDrawer({ response: r, onClose }: { response: Response; onClose:
           ["Organizations", r.organizations.join("\n")], ["Anything else", r.anythingElse],
         ]} />
       </Section>
-      <DeletePerson userId={r.userId} name={r.name} onDeleted={onClose} />
+      {earlier.length > 0 && (
+        <Section title="Earlier responses">
+          <p className="mb-2 text-[13px] text-muted">The same person submitted before. The directory uses the latest response.</p>
+          <ul className="grid gap-2 text-[13px]">
+            {earlier.map((e) => (
+              <li key={e.id} className="flex items-center justify-between gap-3">
+                <span>{date(e.submittedAt)}</span>
+                <span className="flex items-center gap-2 text-muted">SRC email <Badge tone={EMAIL[e.emailStatus].tone}>{EMAIL[e.emailStatus].label}</Badge></span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      <DeletePerson userId={r.userId} name={r.name} responses={earlier.length + 1} onDeleted={onClose} />
     </Dialog>
   );
 }

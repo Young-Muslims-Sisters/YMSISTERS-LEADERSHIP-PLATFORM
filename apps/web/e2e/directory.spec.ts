@@ -136,7 +136,7 @@ test("IT admin sees responses, private answers and email status", async ({ page 
   await expect(page.getByText("No route")).toBeVisible();
 });
 
-test("IT admin deletes a person only after confirming", async ({ page }) => {
+test("IT admin sees a repeat submitter once and deletes them only after confirming", async ({ page }) => {
   // A throwaway fictional person, so the seed people stay.
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -144,24 +144,36 @@ test("IT admin deletes a person only after confirming", async ({ page }) => {
   const last = `${test.info().project.name}${Date.now()}`;
   const email = `e2e-delete-${last}@example.test`;
   const [region] = await (await fetch(`${url}/rest/v1/subregions?select=id,region_id&code=eq.NJC`, { headers })).json();
-  const created = await fetch(`${url}/rest/v1/rpc/submit_annual_form`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
-      payload: {
-        cycle_year: 2027, first_name: "Delete", last_name: last, email, phone: "(555) 555-0123", state: "New Jersey",
-        region_id: region.region_id, subregion_id: region.id, involvement: "cloud",
-        current_positions: [], previous_positions: [], tags: [], answers: { birthday: "2003-05-01" },
-      },
-    }),
-  });
-  expect(created.ok, await created.text()).toBe(true);
+  // They fill out the form twice with the same email.
+  const submissions: string[] = [];
+  for (const phone of ["(555) 555-0123", "(555) 555-0199"]) {
+    const created = await fetch(`${url}/rest/v1/rpc/submit_annual_form`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        payload: {
+          cycle_year: 2027, first_name: "Delete", last_name: last, email, phone, state: "New Jersey",
+          region_id: region.region_id, subregion_id: region.id, involvement: "cloud",
+          current_positions: [], previous_positions: [], tags: [], answers: { birthday: "2003-05-01" },
+        },
+      }),
+    });
+    const body = await created.text();
+    expect(created.ok, body).toBe(true);
+    submissions.push(JSON.parse(body).submission_id);
+  }
 
   await signIn(page, "Test IT admin", "/admin");
   await page.getByRole("button", { name: "Got it" }).click();
   await page.getByRole("searchbox").fill(last);
+  await expect(page.getByRole("button", { name: `Delete ${last}` })).toHaveCount(1);
+  await expect(page.getByText("2 responses")).toBeVisible();
   await page.getByRole("button", { name: `Delete ${last}` }).click();
+  const drawer = page.getByRole("dialog", { name: `Delete ${last}` });
+  await expect(drawer.getByText("(555) 555-0199")).toBeVisible();
+  await expect(drawer.getByRole("heading", { name: "Earlier responses" })).toBeVisible();
   await page.getByRole("button", { name: "Delete this person" }).click();
+  await expect(drawer.getByText(/all their responses \(2 this year\)/)).toBeVisible();
   await shot(page, "26-delete");
   await page.getByRole("button", { name: "Cancel" }).click();
   await page.getByRole("button", { name: "Delete this person" }).click();
@@ -170,4 +182,7 @@ test("IT admin deletes a person only after confirming", async ({ page }) => {
   await expect(page.getByText("No responses match.")).toBeVisible();
   const left = await (await fetch(`${url}/rest/v1/users?select=id&email=eq.${email}`, { headers })).json();
   expect(left).toEqual([]);
+  // Their emails are gone too, so nothing about them is sent later.
+  const emails = await (await fetch(`${url}/rest/v1/notification_deliveries?select=id&submission_id=in.(${submissions.join(",")})`, { headers })).json();
+  expect(emails).toEqual([]);
 });

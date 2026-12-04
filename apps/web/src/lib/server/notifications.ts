@@ -8,6 +8,7 @@ type Named = { name: string } | null;
 type Delivery = { id: string; submission_id: string; kind: "src_group" | "ym_email_request"; recipient_email: string };
 type Submission = {
   cycle_year: number;
+  revision: number;
   involvement: string;
   person: {
     first_name: string; last_name: string; email: string; phone: string | null; region: Named; subregion: Named; neighbor_net: Named;
@@ -17,7 +18,7 @@ type Submission = {
 };
 
 const COLUMNS =
-  "cycle_year, involvement, " +
+  "cycle_year, revision, involvement, " +
   "person:users!annual_submissions_user_id_fkey(first_name, last_name, email, phone, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name), details:user_private_details(ym_email)), " +
   `roles:role_assignments(${ROLE_COLUMNS})`;
 
@@ -88,7 +89,9 @@ function notificationEmail(s: Submission, to: string): Email {
   const text = [
     "Assalamu alaikum!",
     "",
-    `${name} just filled out the ${s.cycle_year} YM Sisters leadership form, and the leadership directory has been updated!`,
+    s.revision > 1
+      ? `${name} just updated their ${s.cycle_year} YM Sisters leadership form, and the leadership directory has been updated!`
+      : `${name} just filled out the ${s.cycle_year} YM Sisters leadership form, and the leadership directory has been updated!`,
     "",
     `Name: ${name}`,
     ...(p.details?.ym_email ? [`YM email: ${p.details.ym_email}`] : []),
@@ -110,7 +113,7 @@ function notificationEmail(s: Submission, to: string): Email {
     "Sent automatically by the YM Sisters Leadership Platform when someone in your area fills out the leadership form.",
   ].join("\n");
 
-  return { to, subject: `Leadership form: ${name} (${p.subregion?.name ?? p.region?.name ?? "no location"})`, text, replyTo: it ?? undefined };
+  return { to, subject: `Leadership form${s.revision > 1 ? " update" : ""}: ${name} (${p.subregion?.name ?? p.region?.name ?? "no location"})`, text, replyTo: it ?? undefined };
 }
 
 // For IT: someone answered that they need a YM email created.

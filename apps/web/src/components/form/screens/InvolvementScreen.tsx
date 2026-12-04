@@ -6,7 +6,7 @@ import { describe, type ScreenProps } from "./shared";
 export function InvolvementScreen({ values, set, err, cycleYear }: ScreenProps & { cycleYear: number }) {
   const choices = [
     { value: "active_leadership" as const, title: "Active Leadership", body: `I am serving in a YM leadership position in ${cycleYear}.` },
-    { value: "cloud" as const, title: "Interested in Cloud", body: `I previously served in YM leadership and would like to remain involved in ${cycleYear}.` },
+    { value: "cloud" as const, title: "I am Cloud", body: `I previously served in YM leadership and would like to remain involved in ${cycleYear}.` },
   ];
   return (
     <Card>
