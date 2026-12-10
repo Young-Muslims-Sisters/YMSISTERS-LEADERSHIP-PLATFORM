@@ -61,6 +61,7 @@ Settings files are never committed. Never share `SUPABASE_SERVICE_ROLE_KEY`.
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (mark **Sensitive**) |
    | `FORM_CYCLE_YEAR` | `2027` |
+   | `FORM_ACCESS_CODE` | The code people enter to open the form (mark **Sensitive**). Without it the deployed form stays closed. |
    | Email settings | See [SRC emails](docs/SRC_EMAILS.md#still-needed-before-emails-go-out-for-real) |
 
 3. **Supabase > Authentication > URL Configuration:** set the Site URL to your site, and add `https://YOUR-SITE/auth/callback**` to Redirect URLs.

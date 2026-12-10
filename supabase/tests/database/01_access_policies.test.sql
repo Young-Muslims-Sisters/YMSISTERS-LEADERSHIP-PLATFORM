@@ -2,7 +2,7 @@
 -- Relies on supabase/seed.sql (fictional data).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(41);
 
 -- Fixtures: sign-ins that must be refused, and one YM member.
 create function pg_temp.sign_in(n int, age interval default '0') returns void language sql as $$
@@ -36,6 +36,7 @@ select throws_ok('select * from public.notification_deliveries', '42501', null, 
 select throws_ok('select * from public.src_email_routes', '42501', null, 'anon cannot read SRC routes');
 select throws_ok($$select public.submit_annual_form('{}'::jsonb)$$, '42501', null, 'anon cannot call intake directly');
 select throws_ok('select * from public.identity_mismatches', '42501', null, 'anon cannot read identity mismatches');
+select throws_ok('select * from public.form_access_failures', '42501', null, 'anon cannot read wrong form codes');
 select isnt_empty($$select 1 from public.profile_tags where label = 'Graphic Design'$$, 'anon sees approved skill suggestions');
 select is_empty($$select 1 from public.profile_tags where label = 'Calligraphy'$$, 'anon cannot see other people''s typed-in skills');
 
@@ -65,6 +66,7 @@ select is_empty('select 1 from public.users', 'no-access user sees no directory 
 select is_empty('select 1 from public.annual_submissions', 'no-access user sees no submissions');
 select throws_ok($$select public.submit_annual_form('{}'::jsonb)$$, '42501', null, 'authenticated cannot call intake directly');
 select throws_ok('select * from public.identity_mismatches', '42501', null, 'authenticated cannot read identity mismatches');
+select throws_ok('select * from public.form_access_failures', '42501', null, 'authenticated cannot read wrong form codes');
 select throws_ok($$update public.users set phone = 'x'$$, '42501', null, 'authenticated cannot write users');
 
 reset role;

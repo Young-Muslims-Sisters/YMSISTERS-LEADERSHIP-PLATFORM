@@ -10,8 +10,9 @@ Replace the annual Google Form and spreadsheet with one platform for collecting 
 
 ## Release phases (confirmed 2026-11-16)
 
-**Form: public, no login.**
+**Form: no login, shared access code.**
 - The 2027 annual form is reached by a shared link. Nobody signs in to fill it out.
+- **Access code (decided 2026-12-09):** the form opens only after a shared code, sent in the same message as the link. It is the `FORM_ACCESS_CODE` setting; changing it closes the form for everyone until they enter the new one. A right code is remembered in the browser for 180 days. Ten wrong codes from one connection block it for an hour. A deployed site with no code set keeps the form closed; locally, no code means no code screen.
 - **Any email address is accepted on the form** (personal or YM).
 - Submissions are visible only in the **IT dashboard** (`/admin`).
 - SRC notification emails still go out on every accepted submission.

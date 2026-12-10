@@ -22,6 +22,10 @@ export const env = {
     if (!Number.isInteger(year) || year < 2027) throw new Error("FORM_CYCLE_YEAR must be a year >= 2027");
     return year;
   },
+  // Shared code that opens the public form. Unset: no code locally, but a deployed site keeps the form closed.
+  get formAccessCode() {
+    return process.env.FORM_ACCESS_CODE?.trim() || null;
+  },
   get emailTransport() {
     // Unset = off: emails stay queued (and are sent later) until a transport is chosen.
     return (process.env.EMAIL_TRANSPORT || "off") as "off" | "console" | "mailpit" | "smtp";
