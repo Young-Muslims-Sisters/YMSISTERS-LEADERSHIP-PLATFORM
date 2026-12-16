@@ -53,13 +53,13 @@ export function PositionFields({ id, label, value, onChange, reference, required
   );
 }
 
-// Optional: what the person does (or did) in a position.
-export function DescriptionField({ id, value, onChange, past }: { id: string; value: string; onChange: (v: string) => void; past?: boolean }) {
+// Optional: what the person did in a previous position.
+export function DescriptionField({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
   return (
     <div>
-      <Label htmlFor={id}>{past ? "What did you do in this role?" : "What do you do in this role?"}</Label>
+      <Label htmlFor={id}>What did you do in this role?</Label>
       <textarea id={id} rows={3} maxLength={1000} value={value} onChange={(e) => onChange(e.target.value)}
-        placeholder={past ? "Projects, events or anything you’re proud of" : "Your responsibilities, projects or events"}
+        placeholder="Projects, events or anything you’re proud of"
         className={`${inputClass} h-auto min-h-[90px] resize-y py-3`} />
     </div>
   );

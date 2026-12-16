@@ -89,6 +89,7 @@ test("the thank-you screen leads back to an empty start", async ({ page }) => {
   for (const name of ["Skills & Contributions", "Education & Background", "Background & Connections", "Review Your Information"]) {
     await cont(page);
     await heading(page, name);
+    if (name === "Education & Background") await page.getByRole("button", { name: "Working" }).click();
   }
   // Back leaves an edit and returns to review.
   await page.getByRole("button", { name: "Edit Contact Details" }).click();

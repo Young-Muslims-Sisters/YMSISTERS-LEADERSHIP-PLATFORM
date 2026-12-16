@@ -43,7 +43,7 @@ export function PreviousScreen({ values, set, err, reference, cycleYear }: Scree
                   error={err(`previousPositions.${i}.toYear`)} />
               </div>
               <div className="mt-4">
-                <DescriptionField id={fieldId(`previousPositions.${i}.description`)} past value={p.description}
+                <DescriptionField id={fieldId(`previousPositions.${i}.description`)} value={p.description}
                   onChange={(description) => update(i, { description })} />
               </div>
             </div>

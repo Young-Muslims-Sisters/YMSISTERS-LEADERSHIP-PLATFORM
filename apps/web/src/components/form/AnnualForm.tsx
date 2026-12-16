@@ -51,7 +51,7 @@ function screenForField(path: string): Screen {
   const root = path.split(".")[0];
   if (["firstName", "lastName", "birthday", "ethnicity"].includes(root)) return "personal";
   if (["email", "phone", "ymEmailStatus", "ymEmail"].includes(root)) return "contact";
-  if (["state", "location", "neighborNetId", "addressLine1", "addressLine2", "city", "addressState", "postalCode"].includes(root)) return "location";
+  if (["state", "location", "locationOther", "neighborNetId", "neighborNetOther", "addressLine1", "addressLine2", "city", "addressState", "postalCode"].includes(root)) return "location";
   if (root === "involvement") return "involvement";
   if (root === "currentPositions") return "current";
   if (["previousPositions", "noPreviousPositions"].includes(root)) return "previous";
@@ -232,7 +232,7 @@ export function AnnualForm({ reference, cycleYear }: Props) {
         {screen === "current" && <CurrentScreen values={values} set={set} err={err} reference={reference} />}
         {screen === "previous" && <PreviousScreen values={values} set={set} err={err} reference={reference} cycleYear={cycleYear} />}
         {screen === "skills" && <SkillsScreen values={values} set={set} reference={reference} />}
-        {screen === "education" && <EducationScreen values={values} set={set} reference={reference} />}
+        {screen === "education" && <EducationScreen values={values} set={set} err={err} reference={reference} />}
         {screen === "connections" && <ConnectionsScreen values={values} set={set} err={err} reference={reference} />}
         {screen === "review" && (
           <ReviewScreen

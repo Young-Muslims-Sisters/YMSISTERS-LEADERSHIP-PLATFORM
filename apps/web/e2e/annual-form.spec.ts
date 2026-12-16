@@ -127,10 +127,6 @@ test("active leader completes the form and lands in the directory", async ({ pag
   await expect(page.getByText("Choose your position on the team")).toBeVisible();
   await pick(page, /Your position on the team/, "Lead", "Lead");
   await page.getByLabel(/What do you lead/).fill("Logistics");
-  // Every position can say what the person does in it.
-  await expect(page.getByLabel(/What do you do in this role/)).toHaveCount(3);
-  await page.getByLabel(/What do you do in this role/).first().fill("Support NeighborNet coordinators.");
-  await page.getByLabel(/What do you do in this role/).nth(1).fill("Run Tarbiyyah programs for the subregion.");
   await shot(page, "04-current");
   await cont(page);
 
@@ -152,7 +148,9 @@ test("active leader completes the form and lands in the directory", async ({ pag
   await shot(page, "06-skills");
   await cont(page);
 
-  // 5. Education
+  // 5. Education: only the status is required.
+  await cont(page);
+  await expect(page.getByText("Choose at least one option")).toBeVisible();
   await page.getByRole("button", { name: "Undergraduate" }).click();
   await pick(page, "School / University", "Princeton", "Princeton University");
   await pick(page, "Field(s) of Study", "Computer", "Computer Science");
@@ -254,6 +252,7 @@ test("Cloud path skips current positions", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Skills & Contributions", exact: true })).toBeVisible();
   await cont(page);
   await expect(page.getByRole("heading", { name: "Education & Background", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Working" }).click();
   await cont(page);
   await expect(page.getByRole("heading", { name: "Background & Connections", exact: true })).toBeVisible();
   await cont(page);
@@ -267,6 +266,50 @@ test("Cloud path skips current positions", async ({ page }) => {
   const subs = await db<{ id: string }[]>(`annual_submissions?user_id=eq.${users[0].id}&select=id`);
   const deliveries = await db<{ status: string }[]>(`notification_deliveries?submission_id=eq.${subs[0].id}&select=status`);
   expect(deliveries[0].status).toBe("no_route"); // region-only answer: no SRC group
+});
+
+test("an unlisted SR and NeighborNet can be typed in", async ({ page }) => {
+  const email = `e2e-notlisted-${test.info().project.name}-${Date.now()}@example.test`;
+  await start(page);
+  await page.getByLabel(/First Name/).fill("Unlisted");
+  await page.getByLabel(/Last Name/).fill("Walkthrough");
+  await page.getByLabel(/Date of Birth/).fill("2001-01-01");
+  await cont(page);
+  await page.getByLabel(/Personal Email Address/).fill(email);
+  await page.getByLabel(/Phone Number/).fill("5555550188");
+  await page.getByText("No, I need one").click();
+  await expect(page.getByText(/IT will set it up for you/)).toBeVisible();
+  await shot(page, "12-needs-ym-email");
+  await cont(page);
+  await pick(page, /^State \(required/, "Ore", "Oregon");
+  // "Not listed" stays available when nothing matches the search.
+  await pick(page, /Subregion \(SR\)/, "Portland", "Not listed");
+  await pick(page, /NeighborNet/, "Beaverton", "Not listed");
+  await cont(page);
+  await expect(page.getByText("Enter your SR / Region")).toBeVisible();
+  await expect(page.getByText("Enter your NeighborNet")).toBeVisible();
+  await page.getByLabel(/Add your SR/).fill("Portland Metro");
+  await page.getByLabel(/Add your NeighborNet/).fill("Beaverton");
+  await shot(page, "13-not-listed");
+  await cont(page);
+  await page.getByText("I am Cloud", { exact: true }).click();
+  await cont(page);
+  await page.getByLabel(/I have not previously held/).check();
+  await cont(page);
+  await cont(page);
+  await page.getByRole("button", { name: "Working" }).click();
+  await cont(page);
+  await cont(page);
+  await expect(page.getByText(/Portland Metro.*Beaverton/)).toBeVisible();
+  await page.getByRole("button", { name: /Submit Form/ }).click();
+  await expect(page.getByRole("heading", { name: /has been submitted/ })).toBeVisible({ timeout: 20_000 });
+
+  const users = await db<{ id: string; region: { name: string } }[]>(`users?email=eq.${encodeURIComponent(email)}&select=id,region:regions(name)`);
+  expect(users[0].region.name).toBe("Expansion");
+  const subs = await db<{ sr: string; nn: string }[]>(
+    `annual_submissions?user_id=eq.${users[0].id}&select=sr:answers->submitted->>locationOther,nn:answers->submitted->>neighborNetOther`,
+  );
+  expect(subs).toEqual([{ sr: "Portland Metro", nn: "Beaverton" }]);
 });
 
 test("an existing profile cannot be changed without the matching date of birth", async ({ page }) => {
@@ -287,7 +330,11 @@ test("an existing profile cannot be changed without the matching date of birth",
     await page.getByText("I am Cloud", { exact: true }).click();
     await cont(page);
     await page.getByLabel(/I have not previously held/).check();
-    for (let i = 0; i < 4; i++) await cont(page);
+    await cont(page);
+    await cont(page);
+    await page.getByRole("button", { name: "Working" }).click();
+    await cont(page);
+    await cont(page);
     await page.getByRole("button", { name: /Submit Form/ }).click();
   };
   const phones = () => db<{ phone: string }[]>(`users?email=eq.${encodeURIComponent(email)}&select=phone`);

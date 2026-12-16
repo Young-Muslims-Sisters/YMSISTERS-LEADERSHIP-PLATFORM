@@ -50,9 +50,14 @@ export function ContactScreen({ values, set, err }: ScreenProps) {
           </div>
         )}
         {values.ymEmailStatus === "needs" && (
-          <p role="status" className="mt-4 rounded-lg bg-sand/60 px-4 py-3 text-[13px] text-forest-950">
-            You need one to view the Leadership Directory. We’ll let IT know to set one up for you.
-          </p>
+          <div role="status" className="mt-4">
+            <p className="rounded-lg bg-sand/60 px-4 py-3 text-[13px] text-forest-950">
+              You need one to view the Leadership Directory. IT will set it up for you, and we’ll be in touch soon.
+            </p>
+            <p className="mt-2 text-[12px] text-danger">
+              Please expect some delays: we’re moving YM email accounts to a new system right now, so new emails are taking longer than usual to set up.
+            </p>
+          </div>
         )}
       </Card>
     </div>

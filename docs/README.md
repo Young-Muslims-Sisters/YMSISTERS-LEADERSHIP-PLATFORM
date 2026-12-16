@@ -27,6 +27,7 @@ Replace the annual Google Form and spreadsheet with one platform for collecting 
 - Mailing address is visible only to IT and the National Shura. National Shura accounts are rows in `private.national_shura`; they get directory access plus addresses, never raw submissions or the IT dashboard.
 - YM email and personal email are both shown to everyone who can see the directory (decided 2026-11-30, replaces the 2026-11-27 rule that hid YM emails).
 - Regions are East, West and Expansion (decided 2026-11-30: MidWest is no longer a region; its NeighborNets are Expansion).
+- Someone whose SR / Region or NeighborNet is not on the form chooses "Not listed" and types it (decided 2026-12-16). An unlisted SR is saved under Expansion; IT sees the typed name on the dashboard and in emails.
 - Answers with a region but no subregion email that region's Regional Lead instead of an SRC; areas with neither go to the fallback recipient (IT). Addresses are set in `supabase/notification_recipients.sql`.
 - Invitations come later.
 

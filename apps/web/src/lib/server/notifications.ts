@@ -10,6 +10,9 @@ type Submission = {
   cycle_year: number;
   revision: number;
   involvement: string;
+  // Typed in when the person's SR / Region or NeighborNet is not on the list.
+  location_other: string | null;
+  neighbor_net_other: string | null;
   person: {
     first_name: string; last_name: string; email: string; phone: string | null; region: Named; subregion: Named; neighbor_net: Named;
     details: { ym_email: string | null } | null;
@@ -18,7 +21,7 @@ type Submission = {
 };
 
 const COLUMNS =
-  "cycle_year, revision, involvement, " +
+  "cycle_year, revision, involvement, location_other:answers->submitted->>locationOther, neighbor_net_other:answers->submitted->>neighborNetOther, " +
   "person:users!annual_submissions_user_id_fkey(first_name, last_name, email, phone, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name), details:user_private_details(ym_email)), " +
   `roles:role_assignments(${ROLE_COLUMNS})`;
 
@@ -81,7 +84,7 @@ async function buildEmail(delivery: Delivery): Promise<Email> {
 function notificationEmail(s: Submission, to: string): Email {
   const p = s.person;
   const name = `${p.first_name} ${p.last_name}`;
-  const location = locationOf(p);
+  const location = locationOf(s);
   const current = s.roles.filter((r) => r.is_current).map(toPosition)
     .map((pos) => `- ${[pos.name, pos.detail].filter(Boolean).join(", ")}${pos.place ? ` (${pos.place})` : ""}`);
   const it = env.itContactEmail;
@@ -126,13 +129,14 @@ function ymEmailRequest(s: Submission, to: string): Email {
     `Name: ${name}`,
     `Personal email: ${p.email}`,
     ...(p.phone ? [`Phone: ${p.phone}`] : []),
-    `Location: ${locationOf(p)}`,
+    `Location: ${locationOf(s)}`,
     "",
     `IT dashboard: ${env.siteUrl}/admin`,
   ].join("\n");
   return { to, subject: `YM email needed: ${name}`, text };
 }
 
-function locationOf(p: Submission["person"]) {
-  return [p.neighbor_net?.name, p.subregion?.name ?? p.region?.name].filter(Boolean).join(", ") || "No location given";
+function locationOf({ person: p, location_other, neighbor_net_other }: Submission) {
+  const notListed = (name: string | null) => name && `${name} (not listed)`;
+  return [notListed(neighbor_net_other) ?? p.neighbor_net?.name, notListed(location_other) ?? p.subregion?.name ?? p.region?.name].filter(Boolean).join(", ") || "No location given";
 }

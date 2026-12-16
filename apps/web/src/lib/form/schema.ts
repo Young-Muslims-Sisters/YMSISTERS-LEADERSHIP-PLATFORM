@@ -77,11 +77,17 @@ export const contactSchema = z.object({
   }
 });
 
+// The name typed after choosing "Not listed", or null when a listed option is used.
+const notListed = (message: string) => z.string().trim().max(100).nullable().refine((v) => v !== "", message);
+
 // Where the person is in YM, and an optional mailing address.
 export const placeSchema = z.object({
   state: z.string().min(1, "Select your state"),
   location: locationSchema.nullable().refine((v) => v !== null, "Select your SR / Region"),
+  // With an unlisted SR / Region, `location` is Expansion, so the submission still has a place and an email route.
+  locationOther: notListed("Enter your SR / Region"),
   neighborNetId: z.guid().nullable(),
+  neighborNetOther: notListed("Enter your NeighborNet"),
   addressLine1: z.string().trim().max(200),
   addressLine2: z.string().trim().max(200),
   city: z.string().trim().max(100),
@@ -126,7 +132,7 @@ export const skillsSchema = z.object({
 });
 
 export const educationSchema = z.object({
-  educationStatus: z.array(z.string()).max(7),
+  educationStatus: z.array(z.string()).min(1, "Choose at least one option").max(7),
   schools: z.array(tagValueSchema).max(10),
   fieldsOfStudy: z.array(tagValueSchema).max(10),
   occupation: tagValueSchema.nullable(),
@@ -172,7 +178,9 @@ export const emptyForm: AnnualFormValues = {
   phone: "",
   state: "",
   location: null,
+  locationOther: null,
   neighborNetId: null,
+  neighborNetOther: null,
   ymEmailStatus: null,
   ymEmail: "",
   addressLine1: "",

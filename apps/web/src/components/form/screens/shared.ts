@@ -17,6 +17,11 @@ export const fieldId = (path: string) => path.replaceAll(".", "-");
 
 export const describe = (id: string, error?: string) => (error ? `${id}-error` : undefined);
 
+export const NOT_LISTED: ComboOption = { value: "not-listed", label: "Not listed", group: "Other", alwaysShow: true };
+
+// An unlisted SR / Region is saved under Expansion, next to the name the person typed.
+export const expansionRegion = (reference: ReferenceData) => reference.regions.find((r) => r.label === "Expansion");
+
 export function locationOptions(reference: ReferenceData): ComboOption[] {
   return [
     ...reference.subregions.map((s) => ({ value: `subregion:${s.id}`, label: s.label, group: "Subregions" })),

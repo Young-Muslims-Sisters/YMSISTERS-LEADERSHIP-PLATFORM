@@ -28,7 +28,7 @@ export function ReviewScreen({ values, reference, onEdit, onBack, onServerErrors
     return name && detail ? `${name} · ${detail}` : name;
   };
   const current = isCloud ? [] : values.currentPositions.map(named).filter(Boolean);
-  const nn = reference.neighborNets.find((n) => n.id === values.neighborNetId)?.label;
+  const nn = values.neighborNetOther ?? reference.neighborNets.find((n) => n.id === values.neighborNetId)?.label;
   const birthday = values.birthday ? new Date(`${values.birthday}T00:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
 
   const previous = values.previousPositions.flatMap((p) => {
@@ -50,7 +50,7 @@ export function ReviewScreen({ values, reference, onEdit, onBack, onServerErrors
     },
     {
       title: "Your Location",
-      summary: join([values.state, values.location && label(loc, `${values.location.kind}:${values.location.id}`), nn,
+      summary: join([values.state, values.locationOther ?? (values.location && label(loc, `${values.location.kind}:${values.location.id}`)), nn,
         [values.addressLine1, values.city].filter(Boolean).join(", ")]),
       screen: "location",
     },

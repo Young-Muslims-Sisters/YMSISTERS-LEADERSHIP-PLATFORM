@@ -4,7 +4,8 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type R
 import { inputClass } from "./fields";
 import { CheckIcon, ChevronDownIcon } from "./icons";
 
-export type ComboOption = { value: string; label: string; group?: string };
+// `alwaysShow` keeps an option (e.g. "Not listed") in the list whatever is typed.
+export type ComboOption = { value: string; label: string; group?: string; alwaysShow?: boolean };
 
 type Props = {
   id: string;
@@ -50,7 +51,7 @@ export function Combobox({
   const matches = useMemo(() => {
     const q = trimmed.toLowerCase();
     if (!q) return options;
-    const hits = options.filter((o) => o.label.toLowerCase().includes(q));
+    const hits = options.filter((o) => o.alwaysShow || o.label.toLowerCase().includes(q));
     // "Starts with" matches come first, within each group.
     const groups = [...new Set(hits.map((o) => o.group))];
     const startsWith = (o: ComboOption) => o.label.toLowerCase().startsWith(q);
