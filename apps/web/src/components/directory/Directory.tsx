@@ -105,7 +105,7 @@ function PeopleList({ people, onOpen }: { people: Person[]; onOpen: (p: Person) 
     <table className="block w-full text-left text-[13px] lg:table lg:rounded-xl lg:border lg:border-sage-300 lg:bg-white lg:border-separate lg:border-spacing-0 lg:overflow-hidden">
       <thead className="bg-mint-50 max-lg:sr-only">
         <tr>
-          {["Name", "Role", "Contact", "SR / Region", "NN", "Active Status"].map((h) => (
+          {["Name", "Role", "Contact", "SR / Region", "NN"].map((h) => (
             <th key={h} scope="col" className="border-b border-sage-300 px-4 py-4 font-bold text-forest-950">{h}</th>
           ))}
         </tr>
@@ -113,7 +113,7 @@ function PeopleList({ people, onOpen }: { people: Person[]; onOpen: (p: Person) 
       <tbody className="max-lg:grid max-lg:gap-3 md:max-lg:grid-cols-2">
         {people.map((p) => (
           <tr key={p.id} className="relative hover:bg-mint-25 max-lg:grid max-lg:grid-cols-[1fr_auto] max-lg:content-start max-lg:items-center max-lg:gap-x-3 max-lg:rounded-2xl max-lg:border max-lg:border-sage-200 max-lg:bg-white max-lg:p-4 max-lg:shadow-sm lg:[&>td]:border-b lg:[&>td]:border-line lg:[&>td]:px-4 lg:[&>td]:py-3.5 lg:last:[&>td]:border-b-0">
-            <td className="max-lg:col-start-1 max-lg:row-start-1">
+            <td className="max-lg:col-span-2 max-lg:row-start-1">
               <button type="button" onClick={() => onOpen(p)} className="flex items-center gap-3 text-left font-semibold text-forest-950 after:absolute after:inset-0 max-lg:text-[16px]">
                 <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-mint-100 text-[13px] font-bold text-forest-600 lg:hidden">
                   {p.firstName[0]}{p.lastName[0]}
@@ -132,7 +132,6 @@ function PeopleList({ people, onOpen }: { people: Person[]; onOpen: (p: Person) 
               {p.neighborNet && <span className="lg:hidden"> · {p.neighborNet}</span>}
             </td>
             <td className="max-lg:hidden">{p.neighborNet ?? "—"}</td>
-            <td className="max-lg:col-start-2 max-lg:row-start-1"><StatusBadge status={p.status} /></td>
           </tr>
         ))}
       </tbody>
