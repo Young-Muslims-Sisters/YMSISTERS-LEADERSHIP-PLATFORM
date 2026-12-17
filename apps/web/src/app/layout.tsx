@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Boldonse, Cairo, Figtree } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
@@ -26,7 +27,10 @@ export const viewport: Viewport = { themeColor: "#f8f5e8" };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${figtree.variable} ${boldonse.variable} ${cairo.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
