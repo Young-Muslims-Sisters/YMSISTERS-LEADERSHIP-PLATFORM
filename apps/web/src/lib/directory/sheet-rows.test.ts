@@ -30,6 +30,7 @@ test("each row lines up with the header and never carries an address", () => {
     current: [{ short: "SRC", name: "Subregional Coordinator (SRC)", kind: "role", detail: null, description: null, place: null, fromYear: null, toYear: null }],
     previous: [
       { short: "NNC", name: "NeighborNet Coordinator (NNC)", kind: "role", detail: null, description: null, place: null, fromYear: 2023, toYear: 2025 },
+      { short: "SRS", name: "SubRegional Shura", kind: "role", detail: null, description: null, place: null, fromYear: 2026, toYear: 2026 },
       { short: "Media", name: "Media Team", kind: "team", detail: "Lead", description: null, place: null, fromYear: null, toYear: null },
     ],
     tags: { skill: ["Design", "Finance"], interest: ["Media"], school: [], field_of_study: [], occupation: [], organization: [] },
@@ -37,7 +38,7 @@ test("each row lines up with the header and never carries an address", () => {
   })]);
   const row = Object.fromEntries(SHEET_HEADER.map((h, i) => [h, rows[1][i]]));
   assert.equal(row["Current roles"], "Subregional Coordinator (SRC)");
-  assert.equal(row["Previous roles"], "NeighborNet Coordinator (NNC), 2023–2025; Media Team · Lead");
+  assert.equal(row["Previous roles"], "NeighborNet Coordinator (NNC), 2023–2025; SubRegional Shura, 2026; Media Team · Lead");
   assert.equal(row["Birthday"], "March 16");
   assert.equal(row["Skills"], "Design; Finance");
   assert.equal(row["Cloud status"], "Cloud");

@@ -1,7 +1,7 @@
 import "server-only";
 import { createSign } from "node:crypto";
 import { after } from "next/server";
-import { SHEET_HEADER, sheetRows } from "@/lib/directory/sheet-rows";
+import { SHEET_HEADER, WIDE_COLUMNS, sheetRows } from "@/lib/directory/sheet-rows";
 import { loadDirectoryForSheet } from "./directory";
 import { env } from "./env";
 
@@ -87,8 +87,10 @@ export async function syncDirectorySheet(): Promise<{ status: "off" } | { status
     } },
     { repeatCell: { range: { sheetId, startRowIndex: 0, endRowIndex: 1 }, cell: { userEnteredFormat: { textFormat: { bold: true } } }, fields: "userEnteredFormat.textFormat.bold" } },
     { setBasicFilter: { filter: { range: { sheetId, startRowIndex: 0, endRowIndex: rows.length, startColumnIndex: 0, endColumnIndex: columns } } } },
-    // Long lists (skills, interests) keep their default width.
-    { autoResizeDimensions: { dimensions: { sheetId, dimension: "COLUMNS", startIndex: 0, endIndex: columns - 2 } } },
+    // Short columns fit their text; long lists get a fixed width.
+    ...SHEET_HEADER.map((name, index) => (WIDE_COLUMNS as readonly string[]).includes(name)
+      ? { updateDimensionProperties: { range: { sheetId, dimension: "COLUMNS", startIndex: index, endIndex: index + 1 }, properties: { pixelSize: 320 }, fields: "pixelSize" } }
+      : { autoResizeDimensions: { dimensions: { sheetId, dimension: "COLUMNS", startIndex: index, endIndex: index + 1 } } }),
   ];
   if (!protectedRanges?.length) {
     requests.push({ addProtectedRange: { protectedRange: { range: { sheetId }, description: NOTE, warningOnly: false } } });

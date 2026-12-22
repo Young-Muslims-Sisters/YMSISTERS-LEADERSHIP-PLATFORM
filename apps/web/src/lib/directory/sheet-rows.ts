@@ -1,7 +1,11 @@
 import { fullName, positionLabel, type Person, type Position } from "./types.ts";
 
-// "Subregional Coordinator (SRC), 2023–2025"
-const withYears = (p: Position) => [positionLabel(p), [p.fromYear, p.toYear].filter(Boolean).join("–")].filter(Boolean).join(", ");
+// "Subregional Coordinator (SRC), 2023–2025", or one year when it started and ended in the same one.
+const withYears = (p: Position) =>
+  [positionLabel(p), [...new Set([p.fromYear, p.toYear].filter(Boolean))].join("–")].filter(Boolean).join(", ");
+
+// Columns of long lists: a fixed width, so the sheet stays readable.
+export const WIDE_COLUMNS = ["Previous roles", "Skills", "YM Interests"] as const;
 
 export const SHEET_HEADER = [
   "Name", "Current roles", "Previous roles", "SR / Region", "NeighborNet", "State", "YM Email", "Personal Email", "Phone", "Birthday",
