@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { YM_EMAIL_DOMAIN } from "@/lib/form/schema";
 import { requireItAdmin } from "@/lib/server/access";
+import { syncDirectorySheetLater } from "@/lib/server/directory-sheet";
 import { supabaseSession } from "@/lib/server/supabase-session";
 
 // Permanently removes a person and all their responses. The database checks IT access again.
@@ -17,6 +18,7 @@ export async function deletePerson(userId: string): Promise<{ ok: boolean }> {
     console.error("[admin] deletePerson failed", error);
     return { ok: false };
   }
+  syncDirectorySheetLater();
   refresh();
   return { ok: true };
 }
@@ -36,6 +38,7 @@ export async function setYmEmail(userId: string, email: string): Promise<SetYmEm
     console.error("[admin] setYmEmail failed", error);
     return { ok: false, error: "That didn’t work. Please try again." };
   }
+  syncDirectorySheetLater();
   refresh();
   return { ok: true };
 }

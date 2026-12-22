@@ -1,6 +1,7 @@
 import "server-only";
-import type { Person, Position, PrivateDetails, TagKind } from "@/lib/directory/types";
+import { birthdayLabel, type Person, type Position, type PrivateDetails, type TagKind } from "@/lib/directory/types";
 import { env } from "./env";
+import { supabaseAdmin } from "./supabase-admin";
 import { supabaseSession } from "./supabase-session";
 
 type Named = { name: string } | null;
@@ -21,7 +22,7 @@ export type RoleRow = {
 };
 type UserRow = {
   id: string; first_name: string; last_name: string; email: string; phone: string | null; state: string | null;
-  involvement: string | null; involvement_year: number | null;
+  involvement: string | null; involvement_year: number | null; birth_month: number | null; birth_day: number | null;
   region: Named; subregion: Named; neighbor_net: Named;
   roles: RoleRow[];
   tags: { role: string | null; details: string | null; tag: { kind: TagKind; label: string } | null }[];
@@ -36,7 +37,7 @@ export const ROLE_COLUMNS =
   "team:teams!role_assignments_team_id_fkey(name), portfolio:teams!role_assignments_portfolio_team_id_fkey(name), " +
   "region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name)";
 const COLUMNS =
-  "id, first_name, last_name, email, phone, state, involvement, involvement_year, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name), " +
+  "id, first_name, last_name, email, phone, state, involvement, involvement_year, birth_month, birth_day, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name), " +
   `roles:role_assignments(${ROLE_COLUMNS}), tags:user_profile_tags(role, details, tag:profile_tags(kind, label))`;
 
 const PAGE_SIZE = 1000;
@@ -89,6 +90,7 @@ function toPerson(u: UserRow, details: DetailsRow | undefined, privateRow?: Priv
     email: u.email,
     ymEmail: details?.ym_email ?? null,
     phone: u.phone,
+    birthday: birthdayLabel(u.birth_month, u.birth_day),
     state: u.state,
     location: u.subregion?.name ?? u.region?.name ?? null,
     neighborNet: u.neighbor_net?.name ?? null,
@@ -104,9 +106,9 @@ function toPerson(u: UserRow, details: DetailsRow | undefined, privateRow?: Priv
   };
 }
 
-// Everyone the signed-in person may see. Database rules decide, so others get nothing.
-export async function loadDirectory(): Promise<Person[]> {
-  const db = await supabaseSession();
+type Db = Awaited<ReturnType<typeof supabaseSession>>;
+
+async function loadUsers(db: Db): Promise<UserRow[]> {
   const rows: UserRow[] = [];
   for (;;) {
     const { data, error } = await db
@@ -115,10 +117,34 @@ export async function loadDirectory(): Promise<Person[]> {
       .overrideTypes<UserRow[], { merge: false }>();
     if (error) throw error;
     rows.push(...data);
-    if (data.length < PAGE_SIZE) break;
+    if (data.length < PAGE_SIZE) return rows;
   }
+}
+
+// Everyone the signed-in person may see. Database rules decide, so others get nothing.
+export async function loadDirectory(): Promise<Person[]> {
+  const db = await supabaseSession();
+  const rows = await loadUsers(db);
   const [details, privateDetails] = await Promise.all([loadDetails(), loadPrivateDetails()]);
   return rows.map((u) => toPerson(u, details.get(u.id), privateDetails.get(u.id)));
+}
+
+// The whole directory for the Google Sheet, read with the server key (no signed-in person).
+// Only what every directory member may see: never addresses or other private details.
+export async function loadDirectoryForSheet(): Promise<Person[]> {
+  const db = supabaseAdmin() as unknown as Db;
+  const rows = await loadUsers(db);
+  const details: DetailsRow[] = [];
+  for (;;) {
+    const { data, error } = await db
+      .from("user_private_details").select("user_id, ym_email").not("ym_email", "is", null)
+      .order("user_id").range(details.length, details.length + PAGE_SIZE - 1);
+    if (error) throw error;
+    details.push(...(data as DetailsRow[]));
+    if (data.length < PAGE_SIZE) break;
+  }
+  const byId = new Map(details.map((d) => [d.user_id, d]));
+  return rows.map((u) => toPerson(u, byId.get(u.id)));
 }
 
 // YM emails, for everyone who can see the directory.

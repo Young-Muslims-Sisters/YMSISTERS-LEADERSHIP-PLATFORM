@@ -60,6 +60,16 @@ export const env = {
   get itContactEmail() {
     return process.env.IT_CONTACT_EMAIL || null;
   },
+  // Google Sheet copy of the directory. Both unset (e.g. locally): no sheet is written.
+  // The key is the service account's JSON key file, pasted whole or base64-encoded.
+  get directorySheet() {
+    const sheetId = process.env.DIRECTORY_SHEET_ID?.trim();
+    const raw = process.env.GOOGLE_SERVICE_ACCOUNT_KEY?.trim();
+    if (!sheetId || !raw) return null;
+    const key = JSON.parse(raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8")) as { client_email?: string; private_key?: string };
+    if (!key.client_email || !key.private_key) throw new Error("GOOGLE_SERVICE_ACCOUNT_KEY must be a service account JSON key");
+    return { sheetId, key: { client_email: key.client_email, private_key: key.private_key } };
+  },
   // Protects the retry endpoint that Vercel Cron calls.
   get cronSecret() {
     return process.env.CRON_SECRET || null;

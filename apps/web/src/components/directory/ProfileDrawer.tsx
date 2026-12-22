@@ -25,7 +25,7 @@ export function ProfileDrawer({ person: p, onClose }: { person: Person; onClose:
           {p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className="text-forest-600 hover:underline">{p.phone}</a>}
         </div>
         <div className="mt-4 border-t border-sage-300 pt-4">
-          <Facts rows={[["SR / Region", p.location], ["NeighborNet", p.neighborNet], ["State", p.state]]} />
+          <Facts rows={[["SR / Region", p.location], ["NeighborNet", p.neighborNet], ["State", p.state], ["Birthday", p.birthday]]} />
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-// Directory data sent to the browser. Never birthday, ethnicity or raw answers.
+// Directory data sent to the browser. Birthday is month and day only; never the year, ethnicity or raw answers.
 
 export type Position = {
   // "SRC" for "Subregional Coordinator (SRC)"; otherwise the full name.
@@ -23,6 +23,8 @@ export type Person = {
   email: string;
   ymEmail: string | null;
   phone: string | null;
+  // "March 16". The year is IT only.
+  birthday: string | null;
   state: string | null;
   location: string | null;
   neighborNet: string | null;
@@ -42,6 +44,13 @@ export const YM_EMAIL_STATUS: Record<string, string> = { has: "Has one", needs: 
 
 // "SubRegional Shura · Tarbiyyah"
 export const positionLabel = (p: Pick<Position, "name" | "detail">) => (p.detail ? `${p.name} · ${p.detail}` : p.name);
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// "March 16", or null when either part is missing.
+export function birthdayLabel(month: number | null, day: number | null): string | null {
+  return month && day && month >= 1 && month <= 12 ? `${MONTHS[month - 1]} ${day}` : null;
+}
 
 export const fullName = (p: Pick<Person, "firstName" | "lastName">) => `${p.firstName} ${p.lastName}`;
 

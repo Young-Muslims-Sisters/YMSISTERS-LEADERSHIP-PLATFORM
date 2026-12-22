@@ -8,6 +8,7 @@ import { submitAnnualForm } from "@/lib/server/submission";
 import { sendQueuedNotifications } from "@/lib/server/notifications";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { syncDirectorySheetLater } from "@/lib/server/directory-sheet";
 
 // Anyone can call this, so every input is re-validated here.
 
@@ -61,6 +62,7 @@ export async function submitForm(values: AnnualFormValues): Promise<ActionResult
     const { submission_id } = await submitAnnualForm(parsed.data, env.cycleYear);
     // The SRC email goes out after the response; a failure is retried later and never undoes the submission.
     after(() => sendQueuedNotifications(submission_id).catch((err) => console.error("[form] SRC email failed", err)));
+    syncDirectorySheetLater();
     return { ok: true };
   } catch (err) {
     console.error("[form] submitForm failed", err);
