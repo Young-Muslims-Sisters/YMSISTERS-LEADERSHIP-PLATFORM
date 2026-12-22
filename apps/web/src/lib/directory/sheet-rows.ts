@@ -1,7 +1,10 @@
-import { fullName, positionLabel, type Person } from "./types.ts";
+import { fullName, positionLabel, type Person, type Position } from "./types.ts";
+
+// "Subregional Coordinator (SRC), 2023–2025"
+const withYears = (p: Position) => [positionLabel(p), [p.fromYear, p.toYear].filter(Boolean).join("–")].filter(Boolean).join(", ");
 
 export const SHEET_HEADER = [
-  "Name", "Current roles", "SR / Region", "NeighborNet", "State", "YM Email", "Personal Email", "Phone", "Birthday",
+  "Name", "Current roles", "Previous roles", "SR / Region", "NeighborNet", "State", "YM Email", "Personal Email", "Phone", "Birthday",
   "Cloud status", "Skills", "YM Interests",
 ] as const;
 
@@ -13,7 +16,7 @@ export function sheetRows(people: Person[]): string[][] {
   return [
     [...SHEET_HEADER],
     ...sorted.map((p) => [
-      fullName(p), p.current.map(positionLabel).join("; "), p.location, p.neighborNet, p.state, p.ymEmail, p.email, p.phone,
+      fullName(p), p.current.map(positionLabel).join("; "), p.previous.map(withYears).join("; "), p.location, p.neighborNet, p.state, p.ymEmail, p.email, p.phone,
       p.birthday, p.status, p.tags.skill.join("; "), p.tags.interest.join("; "),
     ].map((v) => v ?? "")),
   ];

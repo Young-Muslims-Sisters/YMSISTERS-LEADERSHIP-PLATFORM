@@ -49,7 +49,19 @@ async function google<T>(auth: string, url: string, body?: object): Promise<T> {
   return (await response.json()) as T;
 }
 
-type Spreadsheet = { sheets: { properties: { sheetId: number }; protectedRanges?: unknown[] }[] };
+type Tab = { properties: { sheetId: number; title: string }; protectedRanges?: unknown[] };
+
+// The "Directory" tab. A brand-new sheet's only tab becomes it; otherwise a new one is added,
+// so tabs people make for their own views are never written over.
+async function directoryTab(auth: string, sheetId: string): Promise<Tab> {
+  const { sheets } = await google<{ sheets: Tab[] }>(auth, `${SHEETS}/${sheetId}?fields=sheets(properties(sheetId,title),protectedRanges(protectedRangeId))`);
+  const found = sheets.find((s) => s.properties.title === TITLE) ?? (sheets.length === 1 ? sheets[0] : undefined);
+  if (found) return found;
+  const added = await google<{ replies: { addSheet: Tab }[] }>(auth, `${SHEETS}/${sheetId}:batchUpdate`, {
+    requests: [{ addSheet: { properties: { title: TITLE, index: 0 } } }],
+  });
+  return added.replies[0].addSheet;
+}
 
 // Rewrites the sheet from the database. Does nothing until both settings are present.
 export async function syncDirectorySheet(): Promise<{ status: "off" } | { status: "ok"; people: number }> {
@@ -58,8 +70,7 @@ export async function syncDirectorySheet(): Promise<{ status: "off" } | { status
   const auth = await accessToken(config.key);
   const rows = sheetRows(await loadDirectoryForSheet());
 
-  const book = await google<Spreadsheet>(auth, `${SHEETS}/${config.sheetId}?fields=sheets(properties(sheetId),protectedRanges(protectedRangeId))`);
-  const { properties: { sheetId }, protectedRanges } = book.sheets[0];
+  const { properties: { sheetId }, protectedRanges } = await directoryTab(auth, config.sheetId);
   const columns = SHEET_HEADER.length;
   const requests: object[] = [
     // A full grid around the data. Old values are cleared below, so nothing stale is left.
