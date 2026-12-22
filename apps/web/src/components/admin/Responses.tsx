@@ -14,6 +14,7 @@ import type { EmailStatus, Response } from "@/lib/admin/types";
 import { positionLabel } from "@/lib/directory/types";
 import { DashboardGuide } from "./DashboardGuide";
 import { DeletePerson } from "./DeletePerson";
+import { SetYmEmail } from "./SetYmEmail";
 
 const EMAIL: Record<EmailStatus, { label: string; tone: Tone }> = {
   queued: { label: "Queued", tone: "yellow" },
@@ -49,7 +50,8 @@ export function Responses({ responses, profileCount, cycleYear }: Props) {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [filtering, setFiltering] = useState(false);
   const [sort, setSort] = useState<keyof typeof SORTS>("newest");
-  const [open, setOpen] = useState<Response | null>(null);
+  // By id, so the drawer shows fresh data after IT changes something.
+  const [openId, setOpenId] = useState<string | null>(null);
 
   // One row per person: their latest response. Earlier ones are shown in the drawer.
   const { rows, history } = useMemo(() => {
@@ -78,6 +80,7 @@ export function Responses({ responses, profileCount, cycleYear }: Props) {
   const { visible, pagination } = usePaged(results, JSON.stringify([search, filters, sort]));
   const issues = rows.filter((r) => r.emailStatus === "failed" || r.emailStatus === "no_route").length;
   const needYmEmail = rows.filter((r) => r.needsYmEmail).length;
+  const open = openId ? (history.get(openId)?.[0] ?? null) : null;
   const filterCount = FIELDS.filter(({ key }) => filters[key].length > 0).length;
 
   return (
@@ -113,7 +116,7 @@ export function Responses({ responses, profileCount, cycleYear }: Props) {
             {visible.map((r) => (
               <tr key={r.id} className="relative border-t border-line hover:bg-mint-25 max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:rounded-2xl max-md:border max-md:border-sage-200 max-md:bg-white max-md:p-4 max-md:shadow-sm md:[&>td]:px-4 md:[&>td]:py-3.5">
                 <td className="max-md:col-start-1 max-md:row-start-1">
-                  <button type="button" onClick={() => setOpen(r)} className="text-left font-semibold text-forest-950 after:absolute after:inset-0 max-md:text-[16px]">{r.name}</button>
+                  <button type="button" onClick={() => setOpenId(r.userId)} className="text-left font-semibold text-forest-950 after:absolute after:inset-0 max-md:text-[16px]">{r.name}</button>
                   {history.get(r.userId)!.length > 1 && (
                     <span className="block text-[12px] text-muted">{history.get(r.userId)!.length} responses</span>
                   )}
@@ -143,7 +146,7 @@ export function Responses({ responses, profileCount, cycleYear }: Props) {
             setFiltering(false);
           }} />
       )}
-      {open && <ResponseDrawer response={open} earlier={history.get(open.userId)!.slice(1)} onClose={() => setOpen(null)} />}
+      {open && <ResponseDrawer response={open} earlier={history.get(open.userId)!.slice(1)} onClose={() => setOpenId(null)} />}
     </>
   );
 }
@@ -160,6 +163,7 @@ function ResponseDrawer({ response: r, earlier, onClose }: { response: Response;
         <Badge tone={EMAIL[r.emailStatus].tone}>{EMAIL[r.emailStatus].label}</Badge>
         <div className="mt-3"><Facts rows={[["Recipient", r.emailRecipient], ["Last error", r.emailError]]} /></div>
       </Section>
+      {r.needsYmEmail && <SetYmEmail key={r.userId} userId={r.userId} />}
       <Section title="Personal & contact">
         <Facts rows={[["Email", r.email], ["YM email", r.ymEmail], ["Phone", r.phone], ["Mailing address", r.address], ["Date of birth", r.birthday], ["Ethnicity", r.ethnicity.join(", ")], ["State", r.state], ["SR / Region", r.location], ["NeighborNet", r.neighborNet]]} />
       </Section>

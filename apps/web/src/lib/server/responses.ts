@@ -30,14 +30,17 @@ type Row = {
       occupation: { label: string } | null;
     };
   };
-  person: { first_name: string; last_name: string; email: string; phone: string | null; state: string | null; region: Named; subregion: Named; neighbor_net: Named };
+  person: {
+    first_name: string; last_name: string; email: string; phone: string | null; state: string | null; region: Named; subregion: Named; neighbor_net: Named;
+    details: { ym_email: string | null; ym_email_status: string | null } | null;
+  };
   roles: RoleRow[];
   deliveries: { kind: string; status: EmailStatus; recipient_email: string | null; last_error: string | null; subregion: Named }[];
 };
 
 const COLUMNS =
   "id, user_id, revision, involvement, submitted_at, identity_match, answers, " +
-  "person:users!annual_submissions_user_id_fkey(first_name, last_name, email, phone, state, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name)), " +
+  "person:users!annual_submissions_user_id_fkey(first_name, last_name, email, phone, state, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name), details:user_private_details(ym_email, ym_email_status)), " +
   `roles:role_assignments(${ROLE_COLUMNS}), deliveries:notification_deliveries(kind, status, recipient_email, last_error, subregion:subregions(name))`;
 
 const PAGE_SIZE = 1000;
@@ -80,8 +83,9 @@ function toResponse(r: Row): Response {
     fieldsOfStudy: labels(s?.fieldsOfStudy),
     occupation: s?.occupation?.label ?? null,
     organizations: orgs(s?.organizations),
-    needsYmEmail: s?.ymEmailStatus === "needs",
-    ymEmail: s?.ymEmail || (s?.ymEmailStatus ? YM_EMAIL_STATUS[s.ymEmailStatus] : null),
+    // The profile is current: IT may have created the YM email since this answer.
+    needsYmEmail: (r.person.details?.ym_email_status ?? s?.ymEmailStatus) === "needs",
+    ymEmail: r.person.details?.ym_email || s?.ymEmail || (s?.ymEmailStatus ? YM_EMAIL_STATUS[s.ymEmailStatus] : null),
     address: [[s?.addressLine1, s?.addressLine2].filter(Boolean).join(", "), [s?.city, [s?.addressState, s?.postalCode].filter(Boolean).join(" ")].filter(Boolean).join(", ")]
       .filter(Boolean).join(", ") || null,
     anythingElse: r.answers.anything_else ?? null,

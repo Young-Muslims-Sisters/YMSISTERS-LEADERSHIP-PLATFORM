@@ -12,7 +12,7 @@ const GUIDE = [
   ["Open the full answers", "Select a name to see everything they submitted, including private answers like date of birth and ethnicity. Please keep these confidential."],
   ["Check SRC emails", "Queued is waiting to send, Sent was delivered to the email service, and Failed needs attention. No route means there is no SRC email for that subregion or region."],
   ["Spot possible duplicates", "A yellow label means someone with the same name already has a profile under another email. Profiles are never merged automatically."],
-  ["Create YM emails", "Need a YM email counts people who said they don’t have one yet. Each one has a purple Needs YM email label."],
+  ["Create YM emails", "Need a YM email counts people who said they don’t have one yet. Each one has a purple Needs YM email label. Once you’ve created the account, open the person and save the new address: it goes on their profile and in the directory, and the label clears."],
   ["Delete a person", "Open a response and choose Delete this person at the bottom. It removes their profile and all their responses, and can’t be undone."],
 ] as const;
 
