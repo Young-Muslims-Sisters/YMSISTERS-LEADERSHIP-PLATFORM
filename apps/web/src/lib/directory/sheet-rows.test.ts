@@ -35,7 +35,7 @@ test("each row lines up with the header and never carries an address", () => {
   assert.equal(row["Current roles"], "Subregional Coordinator (SRC)");
   assert.equal(row["Birthday"], "March 16");
   assert.equal(row["Skills"], "Design; Finance");
-  assert.equal(row["Active / Cloud"], "Cloud");
+  assert.equal(row["Cloud status"], "Cloud");
   assert.ok(!rows[1].includes("1 Main St"));
   assert.equal(rows[1].length, SHEET_HEADER.length);
 });

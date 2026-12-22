@@ -2,7 +2,7 @@ import { fullName, positionLabel, type Person } from "./types.ts";
 
 export const SHEET_HEADER = [
   "Name", "Current roles", "SR / Region", "NeighborNet", "State", "YM Email", "Personal Email", "Phone", "Birthday",
-  "Active / Cloud", "Skills", "YM Interests",
+  "Cloud status", "Skills", "YM Interests",
 ] as const;
 
 // The Google Sheet copy of the directory: one row per person, sorted by SR / Region, then name.

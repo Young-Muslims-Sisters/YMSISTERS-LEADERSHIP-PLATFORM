@@ -11,6 +11,9 @@ import { env } from "./env";
 
 const SHEETS = "https://sheets.googleapis.com/v4/spreadsheets";
 const TITLE = "Directory";
+// A normal-size grid (like a new sheet), growing only when the directory outgrows it.
+const MIN_ROWS = 1000;
+const MIN_COLUMNS = 26;
 const NOTE = "Copied from the YM Leadership Platform after every change. Edits here are overwritten.";
 
 type Key = { client_email: string; private_key: string };
@@ -59,9 +62,9 @@ export async function syncDirectorySheet(): Promise<{ status: "off" } | { status
   const { properties: { sheetId }, protectedRanges } = book.sheets[0];
   const columns = SHEET_HEADER.length;
   const requests: object[] = [
-    // Exactly as many rows and columns as the data, so nothing old is left below or beside it.
+    // A full grid around the data. Old values are cleared below, so nothing stale is left.
     { updateSheetProperties: {
-      properties: { sheetId, title: TITLE, gridProperties: { rowCount: Math.max(rows.length, 2), columnCount: columns, frozenRowCount: 1 } },
+      properties: { sheetId, title: TITLE, gridProperties: { rowCount: Math.max(rows.length + 100, MIN_ROWS), columnCount: Math.max(columns, MIN_COLUMNS), frozenRowCount: 1 } },
       fields: "title,gridProperties.rowCount,gridProperties.columnCount,gridProperties.frozenRowCount",
     } },
     { updateCells: { range: { sheetId }, fields: "userEnteredValue" } },
