@@ -70,6 +70,10 @@ export const env = {
     if (!key.client_email || !key.private_key) throw new Error("GOOGLE_SERVICE_ACCOUNT_KEY must be a service account JSON key");
     return { sheetId, key: { client_email: key.client_email, private_key: key.private_key } };
   },
+  // Reads the finance team's private GitHub repo. Not set (e.g. locally): only public repos can be copied.
+  get financeGithubToken() {
+    return process.env.FINANCE_GITHUB_TOKEN?.trim() || null;
+  },
   // Protects the retry endpoint that Vercel Cron calls.
   get cronSecret() {
     return process.env.CRON_SECRET || null;

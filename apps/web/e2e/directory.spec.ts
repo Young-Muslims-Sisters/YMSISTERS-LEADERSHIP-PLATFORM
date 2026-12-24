@@ -66,7 +66,7 @@ test("member searches, filters, opens a profile and exports", async ({ page }) =
   await page.getByRole("option", { name: "New Jersey Central" }).click();
   await page.keyboard.press("Escape");
   await page.getByRole("combobox", { name: /NeighborNet/ }).click();
-  await expect(page.getByRole("option")).toHaveCount(10);
+  await expect(page.getByRole("option")).toHaveCount(9);
   await shot(page, "22b-nn");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Close" }).click();

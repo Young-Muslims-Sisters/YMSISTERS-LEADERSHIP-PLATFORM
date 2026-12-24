@@ -20,7 +20,7 @@ async function AdminLoader() {
   const access = await requireItAdmin();
   const { responses, profileCount } = await loadResponses();
   return (
-    <AppShell access={access} active="/admin">
+    <AppShell access={access} seesResources active="/admin">
       <Responses responses={responses} profileCount={profileCount} cycleYear={env.cycleYear} />
     </AppShell>
   );

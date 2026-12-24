@@ -6,6 +6,7 @@ Collects YM Sisters leadership information each year and makes it searchable.
 |---|---|---|
 | `/` | Annual leadership form | Anyone with the link |
 | `/directory` | Search leaders, view profiles, export contacts | Anyone with a `@ymsisters.com` account |
+| `/resources` | Handbooks, reports and forms, including the finance team's own pages ([more](docs/RESOURCES.md)) | Anyone with a `@ymsisters.com` account |
 | `/admin` | View responses and email status | Listed IT emails only |
 | `/glossary` | YM terms | Anyone |
 

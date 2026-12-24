@@ -5,3 +5,6 @@ node_modules/
 
 # Local agent files
 .claude/
+
+# Real document links. This repo is public.
+supabase/private/

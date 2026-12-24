@@ -15,9 +15,9 @@ export async function getAccess(): Promise<Access> {
   return data as Access;
 }
 
-export async function requireMember(): Promise<Access> {
+export async function requireMember(page = "/directory"): Promise<Access> {
   const access = await getAccess();
-  if (access === "none") redirect("/login?next=/directory");
+  if (access === "none") redirect(`/login?next=${page}`);
   return access;
 }
 
@@ -35,6 +35,7 @@ export function localLoginEnabled(): boolean {
 }
 
 // Where to go after signing in. Only known pages, never an outside link.
-export function safeNext(next: unknown): "/directory" | "/admin" {
-  return next === "/admin" ? "/admin" : "/directory";
+export function safeNext(next: unknown): string {
+  const known = /^\/(directory|admin|resources(\/[a-z0-9-]+)*|resources\?category=[a-z0-9-]+)$/;
+  return typeof next === "string" && known.test(next) ? next : "/directory";
 }

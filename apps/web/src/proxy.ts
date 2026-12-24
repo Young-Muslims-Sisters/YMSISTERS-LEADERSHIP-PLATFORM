@@ -20,7 +20,9 @@ export async function proxy(request: NextRequest) {
   );
   const { data: { user } } = await supabase.auth.getUser();
   if (user) return response;
-  return NextResponse.redirect(new URL(`/login?next=${request.nextUrl.pathname}`, request.url));
+  // Keeps the rest of the link, such as a resource category, for after signing in.
+  const { pathname, search } = request.nextUrl;
+  return NextResponse.redirect(new URL(`/login?next=${pathname}${encodeURIComponent(search)}`, request.url));
 }
 
-export const config = { matcher: ["/directory", "/admin"] };
+export const config = { matcher: ["/directory", "/resources/:path*", "/admin"] };
