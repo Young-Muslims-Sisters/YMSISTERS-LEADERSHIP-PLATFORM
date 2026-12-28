@@ -41,8 +41,9 @@ test("members browse, search and choose categories, but cannot edit", async ({ p
   // Reports and Finance are in the same list as every other category.
   await choose(page, "Reports");
   await expect(page).toHaveURL("/resources?category=reports");
-  await expect(rows(page).nth(1)).toContainText("Annual Report 2025");
-  await expect(rows(page).nth(2)).toContainText("Annual Report 2024");
+  const annual = rows(page).filter({ hasText: "Annual Report" });
+  await expect(annual.nth(0)).toContainText("2025");
+  await expect(annual.nth(1)).toContainText("2024");
   await shot(page, "02-reports");
   await choose(page, "Finance");
   await expect(page.getByRole("link", { name: /^Open .*Finances Handbook/ }).first()).toBeVisible();
@@ -52,30 +53,32 @@ test("members browse, search and choose categories, but cannot edit", async ({ p
   await shot(page, "03-finance");
 });
 
-test("a finance page opens inside the portal, isolated, and links to sections", async ({ page }) => {
+test("a finance page opens full screen in a new tab, isolated, and links to sections", async ({ page, context }) => {
   await signIn(page, "Test member", "/resources");
   await choose(page, "Finance");
+  const opened = context.waitForEvent("page");
   await page.getByRole("link", { name: /^Open .*Finances Handbook/ }).first().click();
-  await expect(page).toHaveURL(/\/resources\/finance\/[a-z-]+$/);
-  const address = new URL(page.url()).pathname;
-  await expect(page.frameLocator("iframe").getByRole("heading", { level: 1 })).toBeVisible();
-  await shot(page, "04-handbook");
-  await expect(page.getByRole("link", { name: "Finance", exact: true })).toHaveAttribute("href", "/resources?category=finance");
+  const handbook = await opened;
+  await expect(handbook).toHaveURL(/\/resources\/finance\/[a-z-]+$/);
+  const address = new URL(handbook.url()).pathname;
+  await expect(handbook.getByRole("heading", { level: 1 })).toBeVisible();
+  // Only the finance team's page: no frame, and nothing of the portal around it.
+  await expect(handbook.locator("iframe")).toHaveCount(0);
+  await expect(handbook.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  await shot(handbook, "04-handbook");
 
-  // Its code cannot reach the portal's cookies or page.
-  const frame = page.frames().find((f) => f.url().includes("/content"))!;
-  expect(await frame.evaluate(() => { try { return document.cookie; } catch { return "blocked"; } })).toBe("blocked");
-  expect(await frame.evaluate(() => { try { return window.parent.document.title; } catch { return "blocked"; } })).toBe("blocked");
+  // Its code cannot reach the person's sign-in.
+  expect(await handbook.evaluate(() => { try { return document.cookie; } catch { return "blocked"; } })).toBe("blocked");
+  expect(await handbook.evaluate(() => window.origin)).toBe("null");
 
-  // The address of the bare page leads back into the portal, at the same section.
-  const section = await frame.evaluate(() => [...document.querySelectorAll("a[href^='#']")].at(-1)!.getAttribute("href")!);
-  await page.goto(`${address}/content${section}`);
-  await expect(page).toHaveURL(address + section);
-  await expect(page.frameLocator("iframe").locator(section)).toBeInViewport();
+  // Links to a section work, including ones copied from the old frame.
+  const section = await handbook.evaluate(() => [...document.querySelectorAll("a[href^='#']")].at(-1)!.getAttribute("href")!);
+  await handbook.goto(`${address}/content${section}`);
+  await expect(handbook).toHaveURL(address + section);
+  await expect(handbook.locator(section)).toBeInViewport();
 
   await page.goto("/resources/finance/not-a-page");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(page).toHaveURL("/resources");
 });
 
 test("editors add, change and remove a resource", async ({ page }) => {

@@ -36,7 +36,7 @@ export const categoryHref = (slug: string | null) => (slug ? `/resources?categor
 export const financePageHref = (slug: string) => `/resources/finance/${slug}`;
 export const isFinancePage = (url: string) => url.startsWith(financePageHref(""));
 
-// Pages of this platform open in the same tab. Everything else is an outside link.
+// A page of this platform, not an outside link.
 export const isInternal = (url: string) => url.startsWith("/");
 
 // By category, then title, A to Z. Report titles end in the year, so those go newest first.

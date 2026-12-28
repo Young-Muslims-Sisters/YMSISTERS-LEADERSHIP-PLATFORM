@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { embedImages, githubPage, localImages, pageProblem, pageSlug, provideSheets, sheetUrls } from "./finance-page.ts";
+import { embedImages, githubPage, localImages, pageProblem, pageSlug, provideSheets, sheetUrls, provideCopying } from "./finance-page.ts";
 
 test("only a complete web page can replace the current copy", () => {
   assert.equal(pageProblem("<!DOCTYPE html>\n<html lang=\"en\"><body>Hi</body></html>\n"), null);
@@ -39,4 +39,11 @@ test("a GitHub link names the repo and file, on the main branch only", () => {
 test("a finance page's address comes from its title and is never reused", () => {
   assert.equal(pageSlug("FY26 Q3 Finance Report", []), "fy26-q3-finance-report");
   assert.equal(pageSlug("Report!", ["report", "report-2"]), "report-3");
+});
+
+test("only pages that copy links get the copying script, ahead of their own code", () => {
+  const plain = "<html><head></head><body></body></html>";
+  assert.equal(provideCopying(plain), plain);
+  const page = "<html><head><script>navigator.clipboard.writeText('x')</script></head></html>";
+  assert.match(provideCopying(page), /<head><script>if \(navigator\.clipboard\)[\s\S]*<\/script><script>navigator/);
 });

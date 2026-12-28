@@ -48,11 +48,30 @@ const SHEET_CSV = /https:\/\/docs\.google\.com\/spreadsheets\/d\/[\w/-]+\?[\w=&.
 // Published Google Sheets that the page's own code reads, such as NN balances.
 export const sheetUrls = (html: string): string[] => [...new Set(html.match(SHEET_CSV) ?? [])];
 
-// Google refuses these requests from inside the frame, so the page is handed what the server read.
+// Runs before the page's own code.
+const addScript = (html: string, code: string) => html.replace(/<head[^>]*>/i, (head) => `${head}<script>${code}</script>`);
+
+// Google refuses these requests from a sandboxed page, so the page is handed what the server read.
 export function provideSheets(html: string, sheets: Record<string, string>): string {
   if (Object.keys(sheets).length === 0) return html;
   const data = JSON.stringify(sheets).replaceAll("<", "\\u003c");
-  const script = `<script>(() => { const sheets = ${data}, get = window.fetch; window.fetch = (url, ...rest) => `
-    + "Object.hasOwn(sheets, String(url)) ? Promise.resolve(new Response(sheets[String(url)])) : get(url, ...rest); })()</script>";
-  return html.replace(/<head[^>]*>/i, (head) => head + script);
+  const code = `(() => { const sheets = ${data}, get = window.fetch; window.fetch = (url, ...rest) => `
+    + "Object.hasOwn(sheets, String(url)) ? Promise.resolve(new Response(sheets[String(url)])) : get(url, ...rest); })()";
+  return addScript(html, code);
+}
+
+// Browsers block navigator.clipboard on a sandboxed page, so its "copy link" buttons use the older way to copy.
+export function provideCopying(html: string): string {
+  if (!html.includes("clipboard.writeText")) return html;
+  return addScript(html, `if (navigator.clipboard) navigator.clipboard.writeText = async (text) => {
+  const box = document.createElement("textarea");
+  box.value = text;
+  box.style.cssText = "position:fixed;opacity:0";
+  document.body.append(box);
+  box.focus({ preventScroll: true });
+  box.select();
+  const copied = document.execCommand("copy");
+  box.remove();
+  if (!copied) throw new Error("Copying failed");
+};`);
 }

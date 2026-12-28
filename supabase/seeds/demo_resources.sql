@@ -47,7 +47,7 @@ insert into public.finance_pages (slug, repo, file, commit_sha, changed_at, chec
 <main>
   <h1>Finance handbook</h1>
   <p class="note"><b>This is a sample</b> for local development.</p>
-  <h2 id="accounts">Where money is kept</h2><p>Sample text. The handbook keeps its own design, sections and links inside this frame.</p>
+  <h2 id="accounts">Where money is kept</h2><p>Sample text. The handbook keeps its own design, sections and links.</p>
   <p>The finance team edits it in GitHub, and this page follows.</p>
   <h2 id="income">Logging income</h2><p>Sample text for how a NeighborNet records money it received.</p>
   <ol><li>Collect the money.</li><li>Submit the form.</li><li>Keep the receipt.</li></ol>

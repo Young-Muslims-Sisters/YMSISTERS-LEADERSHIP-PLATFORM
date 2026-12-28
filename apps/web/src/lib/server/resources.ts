@@ -62,20 +62,13 @@ async function loadFinanceDates(): Promise<Map<string, string>> {
   return new Map(data.map((p) => [financePageHref(p.slug), p.changed_at]));
 }
 
-// Null when it is not listed in Resources.
-export async function loadFinancePage(slug: string): Promise<{ title: string; changedAt: string | null } | null> {
+// Null when it is not listed in Resources. The html is null until the first copy arrives.
+export async function loadFinancePage(slug: string): Promise<{ html: string | null } | null> {
   const db = await supabaseSession();
   const [resource, page] = await Promise.all([
-    db.from("resources").select("title").eq("url", financePageHref(slug)).maybeSingle<{ title: string }>(),
-    db.from("finance_pages").select("changed_at").eq("slug", slug).maybeSingle<{ changed_at: string | null }>(),
+    db.from("resources").select("id").eq("url", financePageHref(slug)).maybeSingle(),
+    db.from("finance_pages").select("html").eq("slug", slug).maybeSingle<{ html: string | null }>(),
   ]);
   if (resource.error ?? page.error) throw resource.error ?? page.error;
-  return resource.data && page.data && { title: resource.data.title, changedAt: page.data.changed_at };
-}
-
-export async function loadFinanceHtml(slug: string): Promise<string | null> {
-  const db = await supabaseSession();
-  const { data, error } = await db.from("finance_pages").select("html").eq("slug", slug).maybeSingle<{ html: string | null }>();
-  if (error) throw error;
-  return data?.html ?? null;
+  return resource.data && page.data;
 }

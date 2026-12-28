@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import { BookIcon, ClipboardIcon, DocIcon, ExternalLinkIcon, FolderIcon, GlobeIcon, SheetIcon, VideoIcon } from "@/components/form/icons";
-import { isInternal, type Kind, type Resource } from "@/lib/resources/resource";
+import { isFinancePage, isInternal, type Kind, type Resource } from "@/lib/resources/resource";
 
 const ICONS: Record<Kind, ComponentType<SVGProps<SVGSVGElement>>> = {
   google_doc: DocIcon, word: DocIcon, file: DocIcon, google_slides: BookIcon, pdf: BookIcon, google_sheet: SheetIcon,
@@ -17,9 +17,9 @@ export function KindIcon({ kind }: { kind: Kind }) {
   );
 }
 
-// Outside links open in a new tab, so people keep their place here.
+// Outside links and full-screen finance pages open in a new tab, so people keep their place here.
 export function ResourceLink({ resource, className, children }: { resource: Resource; className: string; children: ReactNode }) {
-  if (isInternal(resource.url)) return <Link href={resource.url} className={className}>{children}</Link>;
+  if (isInternal(resource.url) && !isFinancePage(resource.url)) return <Link href={resource.url} className={className}>{children}</Link>;
   return (
     <a href={resource.url} target="_blank" rel="noopener noreferrer" className={className}>
       {children}
