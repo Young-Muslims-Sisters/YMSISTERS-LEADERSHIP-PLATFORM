@@ -29,7 +29,7 @@ export function FormTitle({ id, cycleYear }: { id: string; cycleYear: number }) 
   );
 }
 
-// Brand strip plus the centered card, shared by the welcome and access code screens.
+// Brand strip plus the centered card, used by the welcome screen.
 export function WelcomeShell({ labelledBy, children }: { labelledBy: string; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh max-sm:flex-col">
