@@ -28,7 +28,7 @@ Replace the annual Google Form and spreadsheet with one platform for collecting 
 - YM email and personal email are both shown to everyone who can see the directory (decided 2026-11-30, replaces the 2026-11-27 rule that hid YM emails).
 - When someone asks for a YM email, IT creates it in Google Workspace, then saves it on the person in the IT dashboard (`set_ym_email`, audited). It goes straight onto their profile and the directory, and the request clears. The account itself is still created by hand.
 - Birthdays show in the directory, CSV export and Google Sheet as month and day only (e.g. March 16); the full date stays IT-only (decided 2026-12-21).
-- A Google Sheet copy of the directory is rewritten after every submission, YM email save and deletion, and by the daily cron (`DIRECTORY_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_KEY`). It is one way and locked: edits in the sheet are overwritten. Same columns as the CSV export; never mailing addresses.
+- A Google Sheet copy of the directory is rewritten after every submission, YM email save and deletion, and by the daily cron (`DIRECTORY_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_KEY`). It is one way and locked: edits in the sheet are overwritten. Similar columns to the CSV export, plus previous roles and the year joined; never mailing addresses.
 - Regions are East, West and Expansion (decided 2026-11-30: MidWest is no longer a region; its NeighborNets are Expansion).
 - Someone whose SR / Region or NeighborNet is not on the form chooses "Not listed" and types it (decided 2026-12-16). An unlisted SR is saved under Expansion; IT sees the typed name on the dashboard and in emails.
 - Answers with a region but no subregion email that region's Regional Lead instead of an SRC; areas with neither go to the fallback recipient (IT). Addresses are set in `supabase/notification_recipients.sql`.
@@ -61,7 +61,7 @@ The approved Figma form is the source of truth for wording, ordering, conditiona
 
 - Identity/contact: first name, last name, email, phone, birthday.
 - Organizational location: state, region/subregion (SR), NeighborNet (NN).
-- 2027 involvement: Active Leadership or I am Cloud, the year they joined YM (required, added 2026-12-28, shown on directory profiles), plus current position(s), team(s), and applicable term dates.
+- 2027 involvement: Active Leadership or I am Cloud, the year they joined YM (required, added 2026-12-28, shown on directory profiles and in the Google Sheet), plus current position(s), team(s), and applicable term dates.
 - YM background: prior leadership positions and years; skills and YM interests.
 - Background: field(s) of study, organizations, other information, and multi-select ethnicity where shown in the approved form.
 

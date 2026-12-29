@@ -10,6 +10,8 @@ export const WIDE_COLUMNS = ["Previous roles", "Skills", "YM Interests"] as cons
 export const SHEET_HEADER = [
   "Name", "Current roles", "Previous roles", "SR / Region", "NeighborNet", "State", "YM Email", "Personal Email", "Phone", "Birthday",
   "Cloud status", "Skills", "YM Interests",
+  // New columns go last, so formulas people built on the sheet keep working.
+  "Joined YM",
 ] as const;
 
 // The Google Sheet copy of the directory: one row per person, sorted by SR / Region, then name.
@@ -22,6 +24,7 @@ export function sheetRows(people: Person[]): string[][] {
     ...sorted.map((p) => [
       fullName(p), p.current.map(positionLabel).join("; "), p.previous.map(withYears).join("; "), p.location, p.neighborNet, p.state, p.ymEmail, p.email, p.phone,
       p.birthday, p.status, p.tags.skill.join("; "), p.tags.interest.join("; "),
+      p.joinedYear?.toString(),
     ].map((v) => v ?? "")),
   ];
 }

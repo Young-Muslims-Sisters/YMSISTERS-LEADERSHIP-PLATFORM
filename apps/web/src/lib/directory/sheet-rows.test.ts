@@ -26,7 +26,7 @@ test("header first, then people by SR / Region and name, with no location last",
 
 test("each row lines up with the header and never carries an address", () => {
   const rows = sheetRows([person("Amal", "Chicago", {
-    ymEmail: "amal@ymsisters.com", phone: "555-0100", birthday: "March 16", joinedYear: null, status: "Cloud",
+    ymEmail: "amal@ymsisters.com", phone: "555-0100", birthday: "March 16", joinedYear: 2019, status: "Cloud",
     current: [{ short: "SRC", name: "Subregional Coordinator (SRC)", kind: "role", detail: null, description: null, place: null, fromYear: null, toYear: null }],
     previous: [
       { short: "NNC", name: "NeighborNet Coordinator (NNC)", kind: "role", detail: null, description: null, place: null, fromYear: 2023, toYear: 2025 },
@@ -40,6 +40,7 @@ test("each row lines up with the header and never carries an address", () => {
   assert.equal(row["Current roles"], "Subregional Coordinator (SRC)");
   assert.equal(row["Previous roles"], "NeighborNet Coordinator (NNC), 2023–2025; SubRegional Shura, 2026; Media Team · Lead");
   assert.equal(row["Birthday"], "March 16");
+  assert.equal(row["Joined YM"], "2019");
   assert.equal(row["Skills"], "Design; Finance");
   assert.equal(row["Cloud status"], "Cloud");
   assert.ok(!rows[1].includes("1 Main St"));
