@@ -112,6 +112,13 @@ test("active leader completes the form and lands in the directory", async ({ pag
   await shot(glossary, "03b-glossary");
   await glossary.close();
   await page.keyboard.press("Escape");
+  // The year they joined is required.
+  await cont(page);
+  await expect(page.getByText("Select the year you joined YM")).toBeVisible();
+  await shot(page, "03c-involvement-error");
+  await page.getByRole("button", { name: /What year did you join YM/ }).click();
+  await shot(page, "03d-involvement-years");
+  await page.getByRole("dialog").getByRole("button", { name: "2019", exact: true }).click();
   await shot(page, "03-involvement");
   await cont(page);
 
@@ -171,6 +178,7 @@ test("active leader completes the form and lands in the directory", async ({ pag
   await expect(page.getByText(/SubRegional Shura/)).toBeVisible();
   await expect(page.getByText(/Conferences \(YMC\) · Logistics Lead/)).toBeVisible();
   await expect(page.getByText(/MSA \(President\)/)).toBeVisible();
+  await expect(page.getByText(/Joined YM in 2019/)).toBeVisible();
   await shot(page, "09-review");
 
   // Editing from review returns straight to review.
@@ -189,11 +197,12 @@ test("active leader completes the form and lands in the directory", async ({ pag
   );
   expect(users).toHaveLength(1);
   expect(users[0].involvement).toBe("active_leadership");
-  const subs = await db<{ id: string; answers: { birthday: string } }[]>(
+  const subs = await db<{ id: string; answers: { birthday: string; submitted: { joinedYear: string } } }[]>(
     `annual_submissions?user_id=eq.${users[0].id}&select=id,answers`,
   );
   expect(subs).toHaveLength(1);
   expect(subs[0].answers.birthday).toBe("2003-05-01");
+  expect(subs[0].answers.submitted.joinedYear).toBe("2019");
   const roles = await db<{ is_current: boolean; from_year: number | null }[]>(
     `role_assignments?user_id=eq.${users[0].id}&select=is_current,from_year`,
   );
@@ -225,6 +234,7 @@ test("active leader completes the form and lands in the directory", async ({ pag
   await page.getByRole("button", { name: "Test Walkthrough" }).click();
   const profile = page.getByRole("dialog", { name: "Leadership Profile" });
   await expect(profile.getByRole("link", { name: "walkthrough@ymsisters.com" })).toBeVisible();
+  await expect(profile.getByText("Joined YM").locator("xpath=..")).toContainText("2019");
   await shot(page, "07-profile");
   expect(await page.content()).not.toContain("08817");
 });
@@ -245,6 +255,7 @@ test("Cloud path skips current positions", async ({ page }) => {
   await pick(page, /NeighborNet/, "Redmond");
   await cont(page);
   await page.getByText("I am Cloud", { exact: true }).click();
+  await pickYear(page, "What year did you join YM", "2019");
   await cont(page);
   await expect(page.getByRole("heading", { name: "Leadership History" })).toBeVisible();
   await page.getByLabel(/I have not previously held/).check();
@@ -293,6 +304,7 @@ test("an unlisted SR and NeighborNet can be typed in", async ({ page }) => {
   await shot(page, "13-not-listed");
   await cont(page);
   await page.getByText("I am Cloud", { exact: true }).click();
+  await pickYear(page, "What year did you join YM", "2019");
   await cont(page);
   await page.getByLabel(/I have not previously held/).check();
   await cont(page);
@@ -328,6 +340,7 @@ test("an existing profile cannot be changed without the matching date of birth",
     await pick(page, /Subregion \(SR\)/, "West", /^West$/);
     await cont(page);
     await page.getByText("I am Cloud", { exact: true }).click();
+    await pickYear(page, "What year did you join YM", "2019");
     await cont(page);
     await page.getByLabel(/I have not previously held/).check();
     await cont(page);

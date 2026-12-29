@@ -52,7 +52,7 @@ function screenForField(path: string): Screen {
   if (["firstName", "lastName", "birthday", "ethnicity"].includes(root)) return "personal";
   if (["email", "phone", "ymEmailStatus", "ymEmail"].includes(root)) return "contact";
   if (["state", "location", "locationOther", "neighborNetId", "neighborNetOther", "addressLine1", "addressLine2", "city", "addressState", "postalCode"].includes(root)) return "location";
-  if (root === "involvement") return "involvement";
+  if (["involvement", "joinedYear"].includes(root)) return "involvement";
   if (root === "currentPositions") return "current";
   if (["previousPositions", "noPreviousPositions"].includes(root)) return "previous";
   if (["skills", "interests"].includes(root)) return "skills";

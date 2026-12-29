@@ -168,7 +168,7 @@ function ResponseDrawer({ response: r, earlier, onClose }: { response: Response;
         <Facts rows={[["Email", r.email], ["YM email", r.ymEmail], ["Phone", r.phone], ["Mailing address", r.address], ["Date of birth", r.birthday], ["Ethnicity", r.ethnicity.join(", ")], ["State", r.state], ["SR / Region", r.location], ["NeighborNet", r.neighborNet]]} />
       </Section>
       <Section title="YM involvement">
-        <Facts rows={[["Involvement", r.involvement], ["Current", positions(r.current)], ["Previous", positions(r.previous)]]} />
+        <Facts rows={[["Involvement", r.involvement], ["Joined YM", r.joinedYear], ["Current", positions(r.current)], ["Previous", positions(r.previous)]]} />
       </Section>
       <Section title="Skills & background">
         <Facts rows={[

@@ -13,6 +13,7 @@ export type Response = {
   location: string | null;
   neighborNet: string | null;
   involvement: "Active" | "Cloud";
+  joinedYear: string | null;
   revision: number;
   submittedAt: string;
   possibleDuplicate: boolean;

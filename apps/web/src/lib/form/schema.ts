@@ -50,10 +50,8 @@ const currentPosition = z.object(positionFields).superRefine((p, ctx) => checkDe
 export const YM_EMAIL_DOMAIN = "ymsisters.com";
 const ymEmailPattern = new RegExp(`^[^@\\s]+@${YM_EMAIL_DOMAIN.replace(".", "\\.")}$`, "i");
 
-const year = z
-  .string()
-  .trim()
-  .regex(/^(19[5-9]\d|20\d\d)$/, "Use a 4-digit year");
+const YEAR_PATTERN = /^(19[5-9]\d|20\d\d)$/;
+const year = z.string().trim().regex(YEAR_PATTERN, "Use a 4-digit year");
 
 export const personalSchema = z.object({
   firstName: z.string().trim().min(1, "Enter your first name").max(80),
@@ -98,6 +96,7 @@ export const placeSchema = z.object({
 
 export const involvementSchema = z.object({
   involvement: z.enum(["active_leadership", "cloud"]).nullable().refine((v) => v !== null, "Choose one option"),
+  joinedYear: z.string().trim().regex(YEAR_PATTERN, "Select the year you joined YM"),
 });
 
 export const currentPositionsSchema = z.object({
@@ -189,6 +188,7 @@ export const emptyForm: AnnualFormValues = {
   addressState: "",
   postalCode: "",
   involvement: null,
+  joinedYear: "",
   currentPositions: [EMPTY_POSITION],
   noPreviousPositions: false,
   previousPositions: [{ ...EMPTY_POSITION, fromYear: "", toYear: "" }],

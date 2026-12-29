@@ -12,6 +12,7 @@ const navClass = "grid size-9 place-items-center rounded-lg text-forest-950 hove
 type Props = {
   id: string;
   label: string;
+  required?: boolean;
   value: string;
   onChange: (year: string) => void;
   minYear?: number;
@@ -19,7 +20,7 @@ type Props = {
   error?: string;
 };
 
-export function YearPicker({ id, label, value, onChange, minYear = FIRST_YEAR, maxYear, error }: Props) {
+export function YearPicker({ id, label, required, value, onChange, minYear = FIRST_YEAR, maxYear, error }: Props) {
   const { open, setOpen, ref } = usePopover<HTMLDivElement>();
   const lastPage = maxYear - PAGE_SIZE + 1;
   const [start, setStart] = useState(lastPage);
@@ -45,7 +46,7 @@ export function YearPicker({ id, label, value, onChange, minYear = FIRST_YEAR, m
 
   return (
     <div ref={ref} className="relative">
-      <Label id={`${id}-label`} htmlFor={id}>{label}</Label>
+      <Label id={`${id}-label`} htmlFor={id} required={required}>{label}</Label>
       <button
         id={id}
         type="button"

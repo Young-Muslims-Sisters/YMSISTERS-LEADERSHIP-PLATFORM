@@ -5,7 +5,7 @@ import { birthdayLabel, type Person } from "./types.ts";
 
 function person(first: string, location: string | null, more: Partial<Person> = {}): Person {
   return {
-    id: first, firstName: first, lastName: "Example", email: `${first}@example.org`, ymEmail: null, phone: null, birthday: null,
+    id: first, firstName: first, lastName: "Example", email: `${first}@example.org`, ymEmail: null, phone: null, birthday: null, joinedYear: null,
     state: null, location, neighborNet: null, status: null, current: [], previous: [],
     tags: { skill: [], interest: [], school: [], field_of_study: [], occupation: [], organization: [] },
     organizations: [], private: null, ...more,
@@ -26,7 +26,7 @@ test("header first, then people by SR / Region and name, with no location last",
 
 test("each row lines up with the header and never carries an address", () => {
   const rows = sheetRows([person("Amal", "Chicago", {
-    ymEmail: "amal@ymsisters.com", phone: "555-0100", birthday: "March 16", status: "Cloud",
+    ymEmail: "amal@ymsisters.com", phone: "555-0100", birthday: "March 16", joinedYear: null, status: "Cloud",
     current: [{ short: "SRC", name: "Subregional Coordinator (SRC)", kind: "role", detail: null, description: null, place: null, fromYear: null, toYear: null }],
     previous: [
       { short: "NNC", name: "NeighborNet Coordinator (NNC)", kind: "role", detail: null, description: null, place: null, fromYear: 2023, toYear: 2025 },

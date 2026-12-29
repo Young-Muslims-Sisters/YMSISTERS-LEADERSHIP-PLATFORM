@@ -1,6 +1,7 @@
 import { CLOUD } from "@/lib/glossary";
 import { TermHelp } from "../TermHelp";
 import { Card, FieldError } from "../fields";
+import { YearPicker } from "../YearPicker";
 import { describe, type ScreenProps } from "./shared";
 
 export function InvolvementScreen({ values, set, err, cycleYear }: ScreenProps & { cycleYear: number }) {
@@ -49,6 +50,11 @@ export function InvolvementScreen({ values, set, err, cycleYear }: ScreenProps &
         </div>
         <FieldError id="involvement-error" message={err("involvement")} />
       </fieldset>
+      <div className="mt-6 max-w-[300px]">
+        <YearPicker id="joinedYear" label="What year did you join YM?" required value={values.joinedYear}
+          onChange={(v) => set("joinedYear", v)} maxYear={cycleYear} error={err("joinedYear")} />
+        {!err("joinedYear") && <p className="mt-1.5 text-[12px] text-muted">Your best guess is fine.</p>}
+      </div>
     </Card>
   );
 }

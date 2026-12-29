@@ -54,7 +54,7 @@ export function ReviewScreen({ values, reference, onEdit, onBack, onServerErrors
         [values.addressLine1, values.city].filter(Boolean).join(", ")]),
       screen: "location",
     },
-    { title: "YM Involvement", summary: isCloud ? "I am Cloud" : "Active Leadership", screen: "involvement" },
+    { title: "YM Involvement", summary: join([isCloud ? "I am Cloud" : "Active Leadership", values.joinedYear && `Joined YM in ${values.joinedYear}`]), screen: "involvement" },
     ...(isCloud ? [] : [{ title: "Current Leadership", summary: join(current), screen: "current" as const }]),
     {
       title: "Leadership History",

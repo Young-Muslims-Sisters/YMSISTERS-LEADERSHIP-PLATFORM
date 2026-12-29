@@ -25,6 +25,8 @@ export type Person = {
   phone: string | null;
   // "March 16". The year is IT only.
   birthday: string | null;
+  // The year they joined YM.
+  joinedYear: number | null;
   state: string | null;
   location: string | null;
   neighborNet: string | null;

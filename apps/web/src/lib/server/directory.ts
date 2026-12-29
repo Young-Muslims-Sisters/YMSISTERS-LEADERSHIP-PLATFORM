@@ -22,7 +22,7 @@ export type RoleRow = {
 };
 type UserRow = {
   id: string; first_name: string; last_name: string; email: string; phone: string | null; state: string | null;
-  involvement: string | null; involvement_year: number | null; birth_month: number | null; birth_day: number | null;
+  involvement: string | null; involvement_year: number | null; birth_month: number | null; birth_day: number | null; joined_year: number | null;
   region: Named; subregion: Named; neighbor_net: Named;
   roles: RoleRow[];
   tags: { role: string | null; details: string | null; tag: { kind: TagKind; label: string } | null }[];
@@ -37,7 +37,7 @@ export const ROLE_COLUMNS =
   "team:teams!role_assignments_team_id_fkey(name), portfolio:teams!role_assignments_portfolio_team_id_fkey(name), " +
   "region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name)";
 const COLUMNS =
-  "id, first_name, last_name, email, phone, state, involvement, involvement_year, birth_month, birth_day, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name), " +
+  "id, first_name, last_name, email, phone, state, involvement, involvement_year, birth_month, birth_day, joined_year, region:regions(name), subregion:subregions(name), neighbor_net:neighbor_nets(name), " +
   `roles:role_assignments(${ROLE_COLUMNS}), tags:user_profile_tags(role, details, tag:profile_tags(kind, label))`;
 
 const PAGE_SIZE = 1000;
@@ -91,6 +91,7 @@ function toPerson(u: UserRow, details: DetailsRow | undefined, privateRow?: Priv
     ymEmail: details?.ym_email ?? null,
     phone: u.phone,
     birthday: birthdayLabel(u.birth_month, u.birth_day),
+    joinedYear: u.joined_year,
     state: u.state,
     location: u.subregion?.name ?? u.region?.name ?? null,
     neighborNet: u.neighbor_net?.name ?? null,

@@ -25,6 +25,7 @@ type Row = {
       firstName: string; lastName: string; email: string; phone: string; state: string;
       skills: Labels; interests: Labels; schools: Labels; fieldsOfStudy: Labels; organizations: Orgs;
       locationOther?: string | null; neighborNetOther?: string | null;
+      joinedYear?: string; // asked since 2026-12-28
       ymEmailStatus?: string | null; ymEmail?: string;
       addressLine1?: string; addressLine2?: string; city?: string; addressState?: string; postalCode?: string;
       occupation: { label: string } | null;
@@ -66,6 +67,7 @@ function toResponse(r: Row): Response {
     location: s?.locationOther ? `${s.locationOther} (not listed)` : (r.person.subregion?.name ?? r.person.region?.name ?? null),
     neighborNet: s?.neighborNetOther ? `${s.neighborNetOther} (not listed)` : (r.person.neighbor_net?.name ?? null),
     involvement: r.involvement === "cloud" ? "Cloud" : "Active",
+    joinedYear: s?.joinedYear || null,
     revision: r.revision,
     submittedAt: r.submitted_at,
     possibleDuplicate: r.identity_match === "possible_duplicate",
